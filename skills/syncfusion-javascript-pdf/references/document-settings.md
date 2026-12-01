@@ -3,10 +3,14 @@
 ## Table of Contents
 - [Overview](#overview)
 - [Creating PDF Documents](#creating-pdf-documents)
+- [Opening and Saving Documents](#opening-and-saving-documents)
 - [Page Settings](#page-settings)
 - [Document Properties](#document-properties)
 - [Incremental Updates](#incremental-updates)
 - [Flattening Content](#flattening-content)
+- [Best Practices](#best-practices)
+- [Common Gotchas](#common-gotchas)
+- [Related References](#related-references)
 
 ## Overview
 
@@ -356,6 +360,28 @@ document.save('finalized-form.pdf');
 document.destroy();
 ```
 
+## Opening and Saving Documents
+
+Open an existing PDF from Base64 data or a `Uint8Array`, open encrypted PDFs with passwords, save and trigger downloads, or save to a byte array in memory:
+
+```typescript
+// Open from a Base64 string or Uint8Array
+let document: PdfDocument = new PdfDocument(base64Data);
+let fromBytes: PdfDocument = new PdfDocument(binaryData);
+
+// Open an encrypted document with its password
+let secured: PdfDocument = new PdfDocument(data, 'password');
+
+// Save and download in the browser
+document.save('output.pdf');
+
+// Save to a Uint8Array (parameterless overload)
+let bytes: Uint8Array = document.save();
+
+// Release memory after every load/save
+document.destroy();
+```
+
 ## Best Practices
 
 1. **Always call `destroy()`** after saving to free memory
@@ -379,3 +405,4 @@ document.destroy();
 - **Text content:** See [text-rendering.md](text-rendering.md)
 - **Forms:** See [form-fields.md](form-fields.md)
 - **Annotations:** See [annotations.md](annotations.md)
+- **XMP Metadata:** See [xmp-metadata.md](xmp-metadata.md)

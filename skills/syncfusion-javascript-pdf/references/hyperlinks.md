@@ -60,18 +60,16 @@ let document: PdfDocument = new PdfDocument();
 let page: PdfPage = document.addPage();
 let font: PdfStandardFont = document.embedFont(PdfFontFamily.helvetica, 10, PdfFontStyle.regular);
 let size: Size = font.measureString('Syncfusion');
-let annotation: PdfDocumentLinkAnnotation = new PdfDocumentLinkAnnotation(
-    { x: 50, y: 40, width: size.width, height: size.height },
-    { r: 0, g: 0, b: 0}, 
-    { r: 165, g: 42, b: 42 }, 
-    1
-);
 let destination: PdfDestination = new PdfDestination(
     page,
     { x: 20, y: 20, width: 100, height: 50 },
     { zoom: 20, mode: PdfDestinationMode.fitToPage }
 );
-annotation.destination = destination;
+let annotation: PdfDocumentLinkAnnotation = new PdfDocumentLinkAnnotation(
+    { x: 50, y: 40, width: size.width, height: size.height },
+    destination,
+    { color: { r: 0, g: 0, b: 0 }, innerColor: { r: 165, g: 42, b: 42 }, opacity: 1 }
+);
 page.annotations.add(annotation);
 document.save('Output.pdf');
 document.destroy();

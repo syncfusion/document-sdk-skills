@@ -12,6 +12,7 @@
 - [Using Templates](#using-templates)
     - [Applying to Pages](#applying-to-pages)
     - [Reusing Templates](#reusing-templates)
+- [Headers and Footers](#headers-and-footers)
 - [Common Use Cases](#common-use-cases)
     - [Headers](#headers)
     - [Footers](#footers)
@@ -156,6 +157,10 @@ watermark.graphics.drawString('CONFIDENTIAL', font, { x: 0, y: 50, width: 400, h
 watermark.graphics.restore(state);
 ```
 
+## Headers and Footers
+
+Document-wide, odd/even, and section-level headers and footers (`PdfPageTemplateElement`, `document.template`) and automatic fields (page number/count, date/time, `PdfCompositeField`) are covered in [headers-and-footers.md](./headers-and-footers.md).
+
 ## Best Practices
 
 1. **Template Sizing**: Create templates at actual size for best quality
@@ -179,3 +184,4 @@ watermark.graphics.restore(state);
 - [Images](./images.md) - Working with images in templates
 - [Shapes](./shapes.md) - Drawing shapes in templates
 - [Watermarks](./watermarks.md) - Creating watermark templates
+- [Headers and Footers](./headers-and-footers.md) - Page templates and automatic fields

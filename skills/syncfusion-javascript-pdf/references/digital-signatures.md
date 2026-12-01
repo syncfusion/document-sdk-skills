@@ -111,7 +111,7 @@ let externalSignatureCallback = (
 
 let signature: PdfSignature = PdfSignature.create(externalSignatureCallback, {
     cryptographicStandard: CryptographicStandard.cms,
-    algorithm: DigestAlgorithm.sha256,
+    digestAlgorithm: DigestAlgorithm.sha256,
 });
 
 field.setSignature(signature);
@@ -130,7 +130,7 @@ let signature: PdfSignature = PdfSignature.create(
     publicCertificates,
     {
         cryptographicStandard: CryptographicStandard.cms,
-        algorithm: DigestAlgorithm.sha256
+        digestAlgorithm: DigestAlgorithm.sha256
     }
 );
 ```
@@ -142,7 +142,7 @@ let signature: PdfSignature = PdfSignature.create(
 Certify document with restrictions:
 
 ```typescript
-import { PdfDocument, PdfPage, PdfSignatureField, PdfSignature, PdfCertificationFlags } from '@syncfusion/ej2-pdf';
+import { PdfDocument, PdfPage, PdfSignatureField, PdfSignature, PdfCertificationFlag } from '@syncfusion/ej2-pdf';
 
 const document: PdfDocument = new PdfDocument();
 const page: PdfPage = document.addPage();
@@ -169,7 +169,7 @@ const signature: PdfSignature = PdfSignature.create(certData, password, { isLock
 Apply multiple signatures:
 
 ```typescript
-import { PdfDocument, PdfPage, PdfSignatureField, PdfSignature, PdfCertificationFlags } from '@syncfusion/ej2-pdf';
+import { PdfDocument, PdfPage, PdfSignatureField, PdfSignature, PdfCertificationFlag } from '@syncfusion/ej2-pdf';
 
 let document: PdfDocument = new PdfDocument();
 let page: PdfPage = document.addPage();
@@ -181,7 +181,7 @@ let signature: PdfSignature = PdfSignature.create(
     password,
     {
         certify: true,
-        documentPermissions: PdfCertificationFlags.allowFormFill
+        documentPermissions: PdfCertificationFlag.allowFormFill
     },
 );
 field.setSignature(signature);
@@ -202,7 +202,7 @@ signature = PdfSignature.create(
     password,
     {
         certify: true,
-        documentPermissions: PdfCertificationFlags.forbidChanges
+        documentPermissions: PdfCertificationFlag.forbidChanges
     },
 );
 field.setSignature(signature);
@@ -224,9 +224,9 @@ let page: PdfPage = document.getPage(0);
 let form: PdfForm = document.form;
 let field: PdfSignatureField = new PdfSignatureField(page, 'Signature', {x: 10, y: 10, width: 100, height: 50});
 
-async function timestampCallback(request: Uint8Array): Promise<{ response: Uint8Array }> {
+async function timestampCallback(request: Uint8Array): Promise<{ data: Uint8Array }> {
     // Implement timestamp response logic here
-    return { response: new Uint8Array() };
+    return { data: new Uint8Array() };
 }
 
 const signature: PdfSignature = PdfSignature.create(certData, password, 
@@ -337,26 +337,26 @@ Signature validation checks:
 
 ### Validate a Signature From a Signature Field
 
-Retrieve an individual signature field and validate its associated signature using configured validation options and trusted certificates.
+Retrieve an individual signature field and validate its associated signature using configured validation options and trusted certificates. Validation is called directly on the `PdfSignatureField` using `validateSignature()`.
 
 Key APIs
-- `PdfSignature`
+- `PdfSignatureField`
 - `PdfSignatureValidationOptions`
-- `validate()`
+- `validateSignature()`
 
 ```typescript
-import { PdfDocument, PdfSignatureField, PdfSignature, PdfSignatureValidationOptions } from '@syncfusion/ej2-pdf';
+import { PdfDocument, PdfSignatureField, PdfSignatureValidationOptions } from '@syncfusion/ej2-pdf';
 
 const document: PdfDocument = new PdfDocument(documentData);
 const field: PdfSignatureField = document.form.fieldAt(0) as PdfSignatureField;
-const signature: PdfSignature = field.getSignature();
 
 const options: PdfSignatureValidationOptions = {
     trustedCertificates: [certificateData],
     passwords: ['syncfusion']
 };
 
-const result = signature.validate(options);
+// Validate signature from the signature field
+const result = field.validateSignature(options);
 ```
 
 **Returned Validation Information:**
@@ -478,7 +478,7 @@ import {PdfDocument, PdfForm, PdfSignatureField} from '@syncfusion/ej2-pdf';
 
 let document: PdfDocument = new PdfDocument(data);
 let form: PdfForm = document.form;
-let signature: PdfSignatureField = form.fieldAt(0);
+let signature: PdfSignatureField = form.fieldAt(0) as PdfSignatureField;
 let revisions: number[] = document.getRevisions();
 let revision: number = signature.getRevision();
 document.destroy();

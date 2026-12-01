@@ -4,15 +4,31 @@
 
 1. [Overview](#overview)
 2. [Annotation Types](#annotation-types)
-3. [Cloud Border Styles](#cloud-border-styles)
-4. [Adding Annotations](#adding-annotations)
-5. [Modifying Annotations](#modifying-annotations)
-6. [Removing Annotations](#removing-annotations)
-7. [Flattening Annotations](#flattening-annotations)
-8. [Import and Export](#import-and-export)
-9. [Best Practices](#best-practices)
-10. [Common Gotchas](#common-gotchas)
-11. [Related References](#related-references)
+   - [Popup Annotation](#popup-annotation)
+   - [Free Text Annotation](#free-text-annotation)
+   - [Line Annotation](#line-annotation)
+   - [Shape Annotations](#shape-annotations)
+   - [Rubber Stamp Annotation](#rubber-stamp-annotation)
+   - [Ink Annotation](#ink-annotation)
+   - [Text Markup Annotations](#text-markup-annotations)
+   - [File Attachment Annotation](#file-attachment-annotation)
+   - [URI Annotation](#uri-annotation)
+   - [Document Link Annotation](#document-link-annotation)
+   - [Watermark Annotation](#watermark-annotation)
+   - [Redaction Annotation](#redaction-annotation)
+3. [Custom Appearance in Stamp Annotation](#custom-appearance-in-stamp-annotation)
+4. [Measurement Annotations](#measurement-annotations)
+   - [Adding Measurement Annotations](#adding-measurement-annotations)
+   - [Modifying Measurement Annotations](#modifying-measurement-annotations)
+5. [Cloud Border Styles](#cloud-border-styles)
+6. [Adding Annotations](#adding-annotations)
+7. [Modifying Annotations](#modifying-annotations)
+8. [Removing Annotations](#removing-annotations)
+9. [Flattening Annotations](#flattening-annotations)
+10. [Import and Export](#import-and-export)
+11. [Best Practices](#best-practices)
+12. [Common Gotchas](#common-gotchas)
+13. [Related References](#related-references)
 
 ## Overview
 
@@ -183,6 +199,243 @@ let annotation: PdfTextMarkupAnnotation = new PdfTextMarkupAnnotation('Water Mar
     textMarkUpColor: { r: 0, g: 128, b: 255}
 });
 page.annotations.add(annotation);
+document.save('output.pdf');
+document.destroy();
+```
+
+### File Attachment Annotation
+
+Embed external files within a PDF document using `PdfAttachmentAnnotation`:
+
+```typescript
+import {
+  PdfDocument,
+  PdfPage,
+  PdfAttachmentAnnotation,
+  PdfAttachment,
+  PdfAttachmentIcon,
+  PdfAnnotationBorder,
+  PdfBorderStyle
+} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+let attachment: PdfAttachmentAnnotation = new PdfAttachmentAnnotation(
+  { x: 300, y: 200, width: 30, height: 30 },
+  new PdfAttachment('Nature.jpg', imageData), // imageData: Uint8Array or Base64 string
+  {
+    text: 'Attachment',
+    icon: PdfAttachmentIcon.pushPin,
+    color: { r: 255, g: 0, b: 0 },
+    opacity: 1,
+    border: new PdfAnnotationBorder({ width: 1, hRadius: 0, vRadius: 0, style: PdfBorderStyle.solid })
+  }
+);
+page.annotations.add(attachment);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+### URI Annotation
+
+Create clickable links to external web addresses or online resources using `PdfUriAnnotation`:
+
+```typescript
+import { PdfDocument, PdfPage, PdfUriAnnotation } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+let uriAnnotation: PdfUriAnnotation = new PdfUriAnnotation(
+  { x: 100, y: 150, width: 200, height: 100 },
+  'https://www.syncfusion.com'
+);
+page.annotations.add(uriAnnotation);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+### Document Link Annotation
+
+Create internal navigation links that jump to a specific page and destination using `PdfDocumentLinkAnnotation`:
+
+```typescript
+import {
+  PdfDocument,
+  PdfPage,
+  PdfDocumentLinkAnnotation,
+  PdfDestination,
+  PdfDestinationMode,
+  PdfAnnotationBorder,
+  PdfBorderStyle
+} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+let linkAnnotation: PdfDocumentLinkAnnotation = new PdfDocumentLinkAnnotation(
+  { x: 80, y: 100, width: 120, height: 18 },
+  new PdfDestination(page, { x: 0, y: 0 }, { mode: PdfDestinationMode.fitToPage }),
+  {
+    color: { r: 0, g: 128, b: 0 },
+    opacity: 1,
+    border: new PdfAnnotationBorder({ width: 1, hRadius: 0, vRadius: 0, style: PdfBorderStyle.solid })
+  }
+);
+page.annotations.add(linkAnnotation);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+### Watermark Annotation
+
+Add visible watermark overlays to a PDF page using `PdfWatermarkAnnotation`:
+
+```typescript
+import { PdfDocument, PdfPage, PdfWatermarkAnnotation } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+let watermarkAnnotation: PdfWatermarkAnnotation = new PdfWatermarkAnnotation(
+  'Water Mark',
+  { x: 50, y: 100, width: 100, height: 50 }
+);
+watermarkAnnotation.color = { r: 0, g: 0, b: 0 };
+page.annotations.add(watermarkAnnotation);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+### Redaction Annotation
+
+Mark sensitive areas of a PDF for permanent removal using `PdfRedactionAnnotation`:
+
+```typescript
+import {
+  PdfDocument,
+  PdfPage,
+  PdfRedactionAnnotation,
+  PdfFontFamily,
+  PdfFontStyle
+} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+let redactionAnnotation: PdfRedactionAnnotation = new PdfRedactionAnnotation(
+  { x: 100, y: 100, width: 100, height: 100 },
+  {
+    borderColor: { r: 255, g: 0, b: 0 },
+    repeatText: true,
+    overlayText: 'CONFIDENTIAL',
+    font: document.embedFont(PdfFontFamily.helvetica, 10, PdfFontStyle.regular),
+    textColor: { r: 0, g: 0, b: 0 }
+  }
+);
+page.annotations.add(redactionAnnotation);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+## Custom Appearance in Stamp Annotation
+
+Embed a custom raster image or vector graphic into the normal appearance template of a rubber stamp using `PdfRubberStampAnnotation`:
+
+```typescript
+import {
+  PdfDocument,
+  PdfPage,
+  PdfRubberStampAnnotation,
+  PdfImage,
+  PdfBitmap
+} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument(data);
+let page: PdfPage = document.getPage(0) as PdfPage;
+
+// Create image from byte array
+let image: PdfImage = new PdfBitmap(imageBytes);
+
+// Create rubber stamp annotation
+let stamp: PdfRubberStampAnnotation = new PdfRubberStampAnnotation({ x: 50, y: 100, width: 100, height: 50 });
+
+// Draw custom image into normal appearance template
+stamp.appearance.normal.graphics.drawImage(image, { x: 0, y: 0, width: 100, height: 50 });
+page.annotations.add(stamp);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+## Measurement Annotations
+
+Measurement annotations display real-world dimensions for distances (Line), circular dimensions/radius (Circle), areas (Square), and angular measurements (Angle) directly on a PDF page.
+
+### Adding Measurement Annotations
+
+Add a line measurement annotation using `PdfLineAnnotation` configured with `measurementUnit` and `PdfAnnotationCaption`:
+
+```typescript
+import {
+  PdfDocument,
+  PdfPage,
+  PdfLineAnnotation,
+  PdfAnnotationLineEndingStyle,
+  PdfLineEndingStyle,
+  PdfAnnotationCaption,
+  PdfLineCaptionType,
+  PdfMeasurementUnit
+} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+let lineAnnotation: PdfLineAnnotation = new PdfLineAnnotation(
+  { x: 80, y: 420 },
+  { x: 150, y: 420 },
+  {
+    text: 'Line Measurement',
+    author: 'Syncfusion',
+    color: { r: 255, g: 0, b: 0 },
+    innerColor: { r: 255, g: 255, b: 0 },
+    lineEndingStyle: new PdfAnnotationLineEndingStyle({
+      begin: PdfLineEndingStyle.circle,
+      end: PdfLineEndingStyle.diamond
+    }),
+    opacity: 0.5,
+    measurementUnit: PdfMeasurementUnit.centimeter
+  }
+);
+
+// Assign line caption type
+lineAnnotation.caption = new PdfAnnotationCaption({ cap: true, type: PdfLineCaptionType.inline });
+page.annotations.add(lineAnnotation);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+### Modifying Measurement Annotations
+
+Modify existing measurement annotations by updating `unit` and setting `measure = true`:
+
+```typescript
+import { PdfDocument, PdfPage, PdfLineAnnotation, PdfMeasurementUnit } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument(data);
+let page: PdfPage = document.getPage(0);
+
+let annotation: PdfLineAnnotation = page.annotations.at(0) as PdfLineAnnotation;
+annotation.unit = PdfMeasurementUnit.centimeter;
+annotation.measure = true;
+
 document.save('output.pdf');
 document.destroy();
 ```

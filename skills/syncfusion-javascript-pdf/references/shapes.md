@@ -364,3 +364,4 @@ graphics.restore(state);
 - [Images](./images.md) - Working with images
 - [Annotations](./annotations.md) - Interactive shape annotations
 - [Templates](./templates.md) - Reusable shape content
+- [Barcodes](./barcodes.md) - Drawing QR Code, Data Matrix, and PDF417 barcodes

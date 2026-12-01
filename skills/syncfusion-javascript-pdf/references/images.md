@@ -46,7 +46,7 @@ let graphics: PdfGraphics = page.graphics;
 // Load the image(base64 / Uint8Array)
 let image: PdfImage = new PdfBitmap('/9j/4AAQSkZJRgABAQEAkACQAAD/4....QB//Z');
 // Draw the image.
-image.draw(graphics, { x: 10, y: 10});
+graphics.drawImage(image, { x: 10, y: 10});
 // Save the document
 document.save('Output.pdf');
 // Close the document
@@ -69,7 +69,7 @@ let graphics: PdfGraphics = page.graphics;
 // Load the image(base64 / Uint8Array)
 let image: PdfImage = new PdfBitmap('/9j/4AAQSkZJRgABAQEAkACQAAD/4....QB//Z');
 // Draw the image with specified dimensions
-image.draw(graphics, { x: 10, y: 10, width: 200, height: 150});
+graphics.drawImage(image, { x: 10, y: 10, width: 200, height: 150});
 // Save the document
 document.save('Output.pdf');
 // Close the document
@@ -94,7 +94,7 @@ let graphics: PdfGraphics = page.graphics;
 // Load the image (base64 / Uint8Array)
 let image: PdfImage = new PdfBitmap('/9j/4AAQSkZJRgABAQEAkACQAAD/4....QB//Z');
 // Draw the image.
-image.draw(graphics, { x: 10, y: 10});
+graphics.drawImage(image, { x: 10, y: 10});
 // Save the document
 document.save('Output.pdf');
 // Close the document
@@ -146,7 +146,7 @@ let image: PdfImage = new PdfBitmap('/9j/4AAQSkZJRgABAQEAkACQAAD/4....QB//Z');
 let state: PdfGraphicsState = graphics.save();
 graphics.setClip({ x: 0, y: 0, width: 50, height: 12}, PdfFillMode.alternate );
 // Draw the image.
-image.draw(graphics, { x: 10, y: 10});
+graphics.drawImage(image, { x: 10, y: 10});
 // Restore the graphics state to remove the clipping region
 graphics.restore(state);
 // Save the document
@@ -179,7 +179,7 @@ graphics.setTransparency(0.5);
 //Rotate the coordinate system
 graphics.rotateTransform(-45);
 // Draw the image.
-image.draw(graphics,{ x: 10, y: 20});
+graphics.drawImage(image, { x: 10, y: 20});
 // Restore the graphics state to remove the clipping region
 graphics.restore(state);
 // Save the document
@@ -198,7 +198,7 @@ Position images using x and y coordinates:
 import { PdfGraphics, PdfImage } from '@syncfusion/ej2-pdf';
 
 // Draw image at specific position
-image.draw(graphics, { x: 50, y: 100 });
+graphics.drawImage(image, { x: 50, y: 100 });
 ```
 
 ### Positioning with Dimensions
@@ -209,7 +209,7 @@ Specify position and size:
 import { PdfGraphics, PdfImage } from '@syncfusion/ej2-pdf';
 
 // Draw image at specific position with custom size
-image.draw(graphics, { x: 50, y: 100, width: 300, height: 200 });
+graphics.drawImage(image, { x: 50, y: 100, width: 300, height: 200 });
 ```
 
 ## Graphics Transformations
@@ -224,7 +224,7 @@ import { PdfGraphics } from '@syncfusion/ej2-pdf';
 // Translate coordinate system
 graphics.translateTransform({ x: 100, y: 50 });
 // Draw image - will be offset by translation
-image.draw(graphics, { x: 0, y: 0 });
+graphics.drawImage(image, { x: 0, y: 0 });
 ```
 
 ### Rotation
@@ -237,7 +237,7 @@ import { PdfGraphics } from '@syncfusion/ej2-pdf';
 // Rotate coordinate system by -45 degrees
 graphics.rotateTransform(-45);
 // Draw rotated image
-image.draw(graphics, { x: 10, y: 10 });
+graphics.drawImage(image, { x: 10, y: 10 });
 ```
 
 ### Scaling
@@ -250,7 +250,7 @@ import { PdfGraphics } from '@syncfusion/ej2-pdf';
 // Scale by 1.5x in both directions
 graphics.scaleTransform(1.5, 1.5);
 // Draw scaled image
-image.draw(graphics, { x: 10, y: 10 });
+graphics.drawImage(image, { x: 10, y: 10 });
 ```
 
 ## Transparency Effects
@@ -267,7 +267,7 @@ let state: PdfGraphicsState = graphics.save();
 // Set transparency (0.0 = fully transparent, 1.0 = fully opaque)
 graphics.setTransparency(0.5);
 // Draw semi-transparent image
-image.draw(graphics, { x: 10, y: 10 });
+graphics.drawImage(image, { x: 10, y: 10 });
 // Restore graphics state
 graphics.restore(state);
 ```

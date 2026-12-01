@@ -234,7 +234,8 @@ Key APIs:
 
 ```ts
 import { PdfDocument } from '@syncfusion/ej2-pdf';
-import { PdfDataExtractor, TextSearchResult, Rectangle } from '@syncfusion/ej2-pdf-data-extract';
+import { PdfDataExtractor, TextSearchResult } from '@syncfusion/ej2-pdf-data-extract';
+import { Rectangle } from '@syncfusion/ej2-pdf';
 
 const document = new PdfDocument(data);
 const extractor = new PdfDataExtractor(document);
@@ -261,7 +262,8 @@ document.destroy();
 
 ```ts
 import { PdfDocument } from '@syncfusion/ej2-pdf';
-import { PdfDataExtractor, TextSearchResult, Rectangle } from '@syncfusion/ej2-pdf-data-extract';
+import { PdfDataExtractor, TextSearchResult } from '@syncfusion/ej2-pdf-data-extract';
+import { Rectangle } from '@syncfusion/ej2-pdf';
 
 const document = new PdfDocument(data);
 const extractor = new PdfDataExtractor(document);

@@ -194,6 +194,52 @@ document.save('Output.pdf');
 document.destroy();
 ```
 
+### Date Field
+
+*Source: UG "Adding the date field".* A date field is a `PdfTextBoxField` with Acrobat JavaScript actions (`AFDate_*` run in the PDF reader, not in the library). Action keys: `format`, `keyPressed`, `validate`.
+
+```typescript
+import {PdfDocument, PdfPage, PdfTextBoxField, PdfJavaScriptAction} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let field: PdfTextBoxField = new PdfTextBoxField(page, 'DateField', { x: 50, y: 200, width: 150, height: 20 });
+const format: string = 'yyyy-mm-dd';
+field.actions.format = new PdfJavaScriptAction(`AFDate_FormatEx("${format}");`);
+field.actions.keyPressed = new PdfJavaScriptAction(`AFDate_KeystrokeEx("${format}");`);
+field.actions.validate = new PdfJavaScriptAction(`AFDate_Validate("${format}");`);
+document.form.add(field);
+document.save('output.pdf');
+document.destroy();
+```
+
+### Barcode Field
+
+*Source: UG "Adding the barcode field".* `PdfBarcodeField` builds a PDF417 (default), QR or Data Matrix barcode from the values of other form fields (`fields`), updated in viewers that support form calculations.
+
+```typescript
+import {PdfDocument, PdfPage, PdfTextBoxField, PdfBarcodeField, PdfBarcodeSymbology, PdfBarcodeValueFormat, PdfQRErrorCorrectionLevel} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let textBox: PdfTextBoxField = new PdfTextBoxField(page, 'EmployeeId', { x: 50, y: 600, width: 200, height: 22 });
+textBox.text = 'EMP-1001';
+document.form.add(textBox);
+let barcode: PdfBarcodeField = new PdfBarcodeField(page, 'EmployeeBarcode', { x: 50, y: 400, width: 150, height: 150 }, {
+  fields: ['EmployeeId'],
+  valueFormat: PdfBarcodeValueFormat.TabDelimited,
+  caption: 'Employee',
+  barcodeOptions: { symbology: PdfBarcodeSymbology.QR, xDimention: 4, errorCorrectionLevel: PdfQRErrorCorrectionLevel.Medium }
+});
+document.form.add(barcode);
+document.save('output.pdf');
+document.destroy();
+```
+
+- `valueFormat`: `TabDelimited`, `XML`, or `CustomScript` (with `customCalculationScript`). Also `includeFieldNames`, `caption`; read the payload with `field.text` and referenced names with `field.fields`.
+- Referenced values: text box `text`; combo/list box `selectedValue`; radio button selected item value; check box `exportValue` when checked, else `Off`; button `text`. Unknown names or other field types contribute an empty value.
+- Note the option name is spelled `xDimention` in this API.
+
 ## Filling Forms
 
 ### Text Box
@@ -271,6 +317,10 @@ document.form.removeField(field);
 document.save('Output.pdf');
 document.destroy();
 ```
+
+### Read-Only Fields
+
+Set `field.readOnly = true` on a field from `document.form.fieldAt(index)` before `document.save()` to persist it.
 
 ### Flattening Forms
 
