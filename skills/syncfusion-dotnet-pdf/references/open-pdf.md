@@ -87,6 +87,24 @@ PdfLoadedDocument loadedDocument = new PdfLoadedDocument(inputBytes, true);
 
 ---
 
+## Configure memory limits for decompressed PDF streams
+
+Set `PdfLoadOptions.MaxDecompressedStreamSize` before loading a PDF to cap the decompressed bytes of each individual stream. This helps protect against decompression bombs, where small compressed streams expand into large amounts of data.
+
+The following example sets a 20 MiB (20 × 1024 × 1024 bytes) limit per stream and disables open-and-repair mode.
+
+```csharp
+PdfLoadOptions options = new PdfLoadOptions();
+options.MaxDecompressedStreamSize = 20L * 1024L * 1024L;
+options.OpenAndRepair = false;
+```
+
+Pass these options to `PdfLoadedDocument(Stream, PdfLoadOptions)` when loading the PDF. A stream that exceeds the configured decompressed size causes a `PdfException`.
+
+This setting limits each decompressed stream, not the total document size or total application memory. Choose the limit for your workload and keep it enabled when processing untrusted PDFs.
+
+---
+
 ## Handle general PDF loading exceptions
 
 ```csharp
@@ -253,6 +271,9 @@ using (var response = await dbx.Files.DownloadAsync(filePathInDropbox))
 | Member | Description |
 | --- | --- |
 | `PdfLoadedDocument(Stream)` | Opens an existing PDF from a file stream or memory stream |
+| `PdfLoadedDocument(Stream, PdfLoadOptions)` | Opens an existing PDF from a stream with configured load options |
+| `PdfLoadOptions.MaxDecompressedStreamSize` | Sets the maximum decompressed size in bytes for each individual PDF stream |
+| `PdfLoadOptions.OpenAndRepair` | Enables or disables open-and-repair mode when using load options |
 | `PdfLoadedDocument(byte[])` | Opens an existing PDF from a byte array |
 | `PdfLoadedDocument(Stream, string)` | Opens a password-protected PDF from a stream |
 | `PdfLoadedDocument(byte[], string)` | Opens a password-protected PDF from a byte array |

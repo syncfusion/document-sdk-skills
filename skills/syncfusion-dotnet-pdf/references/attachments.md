@@ -50,6 +50,17 @@ loadedDocument.Attachments.Add(attachment);
 
 ---
 
+## Get and set attachment file keys
+
+Use the `PdfAttachment.Key` property to get or set the attachment file key.
+
+```csharp
+attachment.Key = "attachment.pdf";
+string key = attachment.Key;
+```
+
+---
+
 ## Remove attachment from PDF
 
 Delete attachments from an existing PDF document by index or reference.
@@ -138,6 +149,7 @@ loadedDocument.Form.SetDefaultAppearance(false);
 | Property | Type | Purpose |
 |---|---|---|
 | `FileName` | string | Name of the embedded file |
+| `Key` | string | Gets or sets the attachment file key |
 | `Description` | string | Human-readable description of the attachment |
 | `ModificationDate` | DateTime | Last modification date of the attachment |
 | `CreationDate` | DateTime | Creation date of the attachment |

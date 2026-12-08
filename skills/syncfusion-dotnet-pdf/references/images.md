@@ -1,6 +1,6 @@
 # PDF Images
 
-Insert, draw, replace, remove, clip, transform, and paginate images in PDF documents using Syncfusion .NET PDF Library. Covers raster images (BMP, JPEG, PNG, GIF, TIFF, ICO), image masking, TIFF-to-PDF conversion, and unit conversion.
+Insert, draw, replace, remove, clip, transform, and paginate images in PDF documents using Syncfusion .NET PDF Library. Covers raster images (BMP, JPEG, PNG, GIF, TIFF, ICO), bitmap stencil masking with `PdfStencilMask`, TIFF image masking, TIFF-to-PDF conversion, and unit conversion.
 
 *Note: For document creation, loading, and save/close patterns, see [document-structure.md](document-structure.md). For extracting images from existing PDFs, see [extract-image.md](extract-image.md). For graphics state and transforms, see [pdf-graphics.md](pdf-graphics.md).*
 
@@ -8,8 +8,10 @@ Insert, draw, replace, remove, clip, transform, and paginate images in PDF docum
 
 **NuGet packages:**
 
-`Syncfusion.Pdf.Net.Core` - (PNG, JPEG only — .NET Core / ASP.NET Core)
-`Syncfusion.Pdf.Imaging.Net.Core` - (BMP, GIF, TIFF, ICO, image masking, remove image — .NET Core / ASP.NET Core)
+`Syncfusion.Pdf.Net.Core` - (PNG, JPEG, bitmap stencil masking with `PdfStencilMask` — .NET Core / ASP.NET Core)
+`Syncfusion.Pdf.Imaging.Net.Core` - (BMP, GIF, TIFF, ICO, TIFF image masking, remove image — .NET Core / ASP.NET Core)
+
+For `PdfStencilMask`, use a library build that includes the API. The examples below follow the supplied implementation; availability in a published NuGet version must be checked before use.
 
 **Common namespaces:**
 
@@ -71,6 +73,87 @@ PdfBitmap image = new PdfBitmap(imageStream);
 // Draw at (x=50, y=100) scaled to 200 × 150 points
 page.Graphics.DrawImage(image, new RectangleF(50, 100, 200, 150));
 ```
+
+---
+
+## Apply a stencil mask to a bitmap image
+
+Use `PdfStencilMask` from `Syncfusion.Pdf.Graphics` to control which parts of a `PdfBitmap` are visible. Assign it to `PdfBitmap.Mask` before the first draw. This core API does not require `Syncfusion.Pdf.Imaging.Net.Core` for bitmap targets.
+
+A stencil mask provides one-bit coverage: each sample either paints the image or reveals the page content beneath it. It does not retain fractional alpha transparency. An explicit stencil replaces the image's embedded alpha/soft mask rather than combining with it.
+
+### Derive the mask from the target alpha channel
+
+Use `FromAlpha()` for a transparent PNG, such as a seal or signature image. The factory creates a deferred configuration; the target supplies its alpha samples when drawn.
+
+```csharp
+using System.IO;
+using Syncfusion.Drawing;
+using Syncfusion.Pdf;
+using Syncfusion.Pdf.Graphics;
+
+Directory.CreateDirectory("output");
+using (PdfDocument document = new PdfDocument())
+using (FileStream input = File.OpenRead("seal.png"))
+using (PdfBitmap seal = new PdfBitmap(input))
+using (FileStream output = File.Create("output/masked-seal.pdf"))
+{
+    PdfPage page = document.Pages.Add();
+    page.Graphics.DrawRectangle(PdfBrushes.LightGray, new RectangleF(40, 40, 180, 70));
+    seal.Mask = PdfStencilMask.FromAlpha();
+    page.Graphics.DrawImage(seal, 40, 40, 180, 70);
+    document.Save(output);
+}
+```
+
+In the supplied bitmap implementation, `FromAlpha()` uses an 8-by-8 Bayer ordered dither to approximate partial alpha coverage with painted and hidden samples. Alpha 0 hides all samples; alpha 255 paints all samples before inversion. The optional `threshold` parameter remains in the signature with default `128`, but does not affect this bitmap conversion. Do not describe it as an alpha cutoff for this path.
+
+A `FromAlpha()` configuration has `UseImageAlpha == true`, `Width == Height == 0`, and `GetMaskData() == null`, even after use. It holds no target samples. On a bitmap without alpha, it has no effect.
+
+### Apply packed one-bit mask data
+
+Use raw samples when coverage is already known. Samples are MSB-first, with each row padded to a byte boundary. The buffer length must equal `((width + 7) / 8) * height`; dimensions must be positive. For example, a 9-by-2 mask needs 4 bytes, not 3.
+
+```csharp
+byte[] diamond = { 0x18, 0x3C, 0x7E, 0xFF, 0xFF, 0x7E, 0x3C, 0x18 };
+PdfStencilMask mask = new PdfStencilMask(diamond, width: 8, height: 8);
+
+PdfDocument document = new PdfDocument();
+PdfPage page = document.Pages.Add();
+FileStream imageStream = new FileStream("photo.jpg", FileMode.Open, FileAccess.Read);
+PdfBitmap image = new PdfBitmap(imageStream);
+image.Mask = mask;
+page.Graphics.DrawImage(image, 40, 40, 240, 160);
+```
+
+By default, sample 1 paints and sample 0 hides. Pass `invert: true` or set `mask.Invert = true` before drawing to reverse coverage without changing the packed bytes. Mask dimensions may differ from the target image dimensions. Construction copies the input and clears unused low bits at the end of each row; `GetMaskData()` returns a copy.
+
+### Create a mask from an external image
+
+The stream constructor supports PNG and uncompressed BI_RGB BMP (1-, 8-, 24-, or 32-bit). It requires a readable, seekable stream, reads from offset zero, restores the original position, and leaves the stream open.
+
+```csharp
+PdfStencilMask mask;
+using (FileStream maskStream = File.OpenRead("silhouette.bmp"))
+{
+    mask = new PdfStencilMask(maskStream, threshold: 128, invert: false);
+}
+```
+
+Assign `mask` to the target bitmap before drawing, as in the raw-data example. The constructor eagerly snapshots the source, so the mask stream can be disposed afterward.
+
+Unlike the bitmap `FromAlpha()` path, external stream and image constructors use a cutoff: alpha greater than or equal to `threshold` becomes sample 1 when the source has alpha; otherwise, luminance below `threshold` becomes sample 1. The default threshold is `128`, with a range of 0–255. Thus dark pixels in an opaque mask source paint by default.
+
+Use `new PdfStencilMask(maskBitmap, threshold: 128)` for an existing `PdfBitmap` source, before that source is drawn or disposed. NET/Portable bitmap mask sources support PNG; a JPEG can be a target for a raw or external mask, but is not supported as a mask source on that path. The stream constructor's BMP support does not expand the formats accepted by `PdfBitmap`.
+
+### Stencil serialization and compatibility
+
+- The parent image references the stencil through `/Mask`; conflicting `/SMask` and `/SMaskInData` entries are removed.
+- The mask uses `/ImageMask true`, `/BitsPerComponent 1`, and no `/ColorSpace`. `Invert == false` writes `/Decode [1 0]`; `Invert == true` writes `/Decode [0 1]`.
+- Configure the mask and polarity before the first draw. Keep the target bitmap and its input stream alive through document save. Changes after drawing are not guaranteed to take effect.
+- `Mask` belongs to concrete image types such as `PdfBitmap`, not the `PdfImage` base class or vector images. Existing `PdfColorMask` and `PdfImageMask` APIs remain separate options.
+- Common constructors and `FromAlpha()` exist in Base, NET, Portable, and UWP. Only NET/Portable additionally expose `PdfStencilMask(PdfImage maskImage, byte threshold = 128, bool invert = false)`; unsupported raster sources throw `NotSupportedException`.
+- Stencil masking alone does not establish PDF/A conformance or validate digital signatures. Validate the saved document separately. Leaving `Mask` unset preserves the existing automatic image handling.
 
 ---
 
@@ -283,6 +366,18 @@ for (int i = 0; i < frameCount; i++)
 | `PdfBitmap.PhysicalDimension` | Image size as a `SizeF` in its native unit (used with `PdfUnitConverter`) |
 | `PdfTiffImage.FrameCount` | Number of frames in a multi-frame TIFF |
 | `PdfTiffImage.ActiveFrame` | Gets or sets the zero-based index of the currently active TIFF frame |
+| `PdfStencilMask : PdfMask` | Represents a one-bit explicit image mask in `Syncfusion.Pdf.Graphics` |
+| `PdfStencilMask(byte[], int width, int height, bool invert = false)` | Copies packed MSB-first samples with byte-aligned rows |
+| `PdfStencilMask(Stream, byte threshold = 128, bool invert = false)` | Snapshots a PNG or uncompressed BMP mask source |
+| `PdfStencilMask(PdfBitmap, byte threshold = 128, bool invert = false)` | Snapshots supported bitmap samples using alpha or luminance thresholding |
+| `PdfStencilMask(PdfImage, byte threshold = 128, bool invert = false)` | NET/Portable-only constructor for supported raster sources |
+| `PdfStencilMask.FromAlpha(byte threshold = 128, bool invert = false)` | Creates deferred target-alpha configuration; bitmap conversion dithers and ignores threshold in the supplied implementation |
+| `PdfStencilMask.Width` / `.Height` | Read-only stored mask dimensions; zero for deferred alpha configuration |
+| `PdfStencilMask.Threshold` | Read-only configured threshold; defaults to 128, including raw input |
+| `PdfStencilMask.Invert` | Gets or sets reversed coverage; false means sample 1 paints |
+| `PdfStencilMask.UseImageAlpha` | Read-only flag identifying deferred target-alpha configuration |
+| `PdfStencilMask.GetMaskData()` | Returns a copy of packed samples, or null for deferred alpha configuration |
+| `PdfBitmap.Mask` | Gets or sets a `PdfMask`, including `PdfStencilMask`, before drawing |
 | `PdfImageMask(PdfTiffImage)` | Creates a binary/soft mask from a TIFF image |
 | `PdfTiffImage.Mask` | Assigns a `PdfImageMask` to a TIFF image before drawing |
 | `PdfPageBase.ReplaceImage(int, PdfImage)` | Replaces an existing image at the given zero-based index on the page |
@@ -305,7 +400,7 @@ for (int i = 0; i < frameCount; i++)
 
 - For image formats beyond PNG and JPEG in .NET Core, add `Syncfusion.Pdf.Imaging.Net.Core` to your project.
 - `PdfMetafile` (EMF/WMF) is a Windows-only feature; it is not supported in cross-platform (.NET Core) builds.
-- Image masking and `RemoveImage` both require `Syncfusion.Pdf.Imaging.Net.Core` in ASP.NET Core.
+- The TIFF `PdfImageMask` example and `RemoveImage` require `Syncfusion.Pdf.Imaging.Net.Core` in ASP.NET Core. Bitmap stencil masking with `PdfStencilMask` uses the core PDF package.
 - Always wrap `SetClip` / `SetTransparency` / `RotateTransform` between `Save()` and `Restore()` to avoid affecting subsequent drawing operations.
 - Use `PdfUnitConverter` when image positioning must match real-world measurements (e.g., millimetre-accurate layouts).
 - On Ubuntu ARM64, add `SkiaSharp.NativeAssets.Linux` to avoid missing native asset errors.
