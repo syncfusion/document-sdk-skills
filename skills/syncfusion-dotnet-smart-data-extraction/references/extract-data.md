@@ -14,6 +14,9 @@ using Syncfusion.SmartTableExtractor;
 using Syncfusion.SmartFormRecognizer;
 using Syncfusion.Pdf;
 using Syncfusion.Pdf.Parsing;
+// Needed only for the Excel / PowerPoint examples (14, 15)
+using Syncfusion.XlsIO;
+using Syncfusion.Presentation;
 ```
 
 ### Package guidance
@@ -177,6 +180,66 @@ using var docStream = new FileStream("Data/Input.pdf", FileMode.Open, FileAccess
 string htmlContent = extractor.ExtractDataAsHtml(docStream);
 File.WriteAllText("output.html", htmlContent, Encoding.UTF8);
 ```
+## 14. Convert PDF to Excel Workbook
+
+Requires `using Syncfusion.XlsIO;`. For a selectable (text-based) PDF each page becomes a worksheet. Scanned PDFs and images go through the OCR/detection pipeline (or see example 17).
+
+```csharp
+using var docStream = new FileStream("Data/Input.pdf", FileMode.Open, FileAccess.Read);
+IWorkbook workbook = extractor.ExtractDataAsExcel(docStream);
+using var outStream = new FileStream("output.xlsx", FileMode.Create, FileAccess.Write);
+workbook.SaveAs(outStream);
+workbook.Close();
+```
+
+## 15. Convert PDF to PowerPoint Presentation
+
+Requires `using Syncfusion.Presentation;`. One slide is generated for each page.
+
+```csharp
+using var docStream = new FileStream("Data/Input.pdf", FileMode.Open, FileAccess.Read);
+IPresentation presentation = extractor.ExtractDataAsPresentation(docStream);
+using var outStream = new FileStream("output.pptx", FileMode.Create, FileAccess.Write);
+presentation.Save(outStream);
+presentation.Close();
+```
+
+## 16. Extract key-value pairs as JSON
+
+```csharp
+using var docStream = new FileStream("Data/Input.pdf", FileMode.Open, FileAccess.Read);
+string keyValueJson = extractor.ExtractKeyValuePairs(docStream);
+File.WriteAllText("keyvalue.json", keyValueJson, Encoding.UTF8);
+```
+
+## 17. Keep scanned pages as images (Word, Excel, PowerPoint)
+
+`PreserveScannedPagesAsImages` (default `false`) inserts each scanned PDF page or input image as a picture instead of running OCR. It applies only to scanned PDFs and images, and is ignored for selectable PDFs. It affects `ExtractDataAsWordDocument`, `ExtractDataAsExcel` and `ExtractDataAsPresentation`.
+
+```csharp
+extractor.PreserveScannedPagesAsImages = true;
+using var scannedStream = new FileStream("Data/Scanned.pdf", FileMode.Open, FileAccess.Read);
+WordDocument wordDoc = extractor.ExtractDataAsWordDocument(scannedStream);
+wordDoc.Save("scanned.docx", FormatType.Docx);
+wordDoc.Close();
+```
+
+## 18. Detect the document type
+
+```csharp
+// Returns the detected document type name
+using var docStream = new FileStream("Data/Input.pdf", FileMode.Open, FileAccess.Read);
+string documentType = extractor.DetectDocumentType(docStream);
+Console.WriteLine("Document type: " + documentType);
+
+// Returns a DocumentTypeResult; pass true to include confidence/keyword/candidate score details
+using var docStream2 = new FileStream("Data/Input.pdf", FileMode.Open, FileAccess.Read);
+DocumentTypeResult result = extractor.DetectDocumentType(docStream2, true);
+Console.WriteLine($"{result.DocumentType} ({result.Confidence})");
+```
+
+Custom document type schemas are supplied through the `DocumentTypes` property (`DocumentTypeDefinitionCollection`) and are used during classification.
+
 ## Public API reference
 
 - Properties (on `DataExtractor`):
@@ -188,6 +251,8 @@ File.WriteAllText("output.html", htmlContent, Encoding.UTF8);
 	- `FormRecognizeOptions FormRecognizeOptions` — form recognition options
 	- `OCRProcessor OCRProcessor` — Configurable OCR settings
 	- `SaveOptions SaveOptions` — Customize Image saving
+	- `bool PreserveScannedPagesAsImages` — insert scanned pages/images as pictures instead of OCR for Word/Excel/PowerPoint output (default: false)
+	- `DocumentTypeDefinitionCollection DocumentTypes` — document type schemas used by `DetectDocumentType` (read-only property)
 
 - Synchronous methods:
 	- `string ExtractDataAsJson(Stream input)` — extract structured JSON
@@ -197,6 +262,11 @@ File.WriteAllText("output.html", htmlContent, Encoding.UTF8);
 	- `MarkdownDocument ExtractDataAsMarkdownDocument(Stream input)` — extract structured Markdown document
 	- `WordDocument ExtractDataAsWordDocument(Stream input)` — convert extracted document content to a Word document
 	- `string ExtractDataAsHtml(Stream input)` — convert extracted document content to HTML string
+	- `IWorkbook ExtractDataAsExcel(Stream input)` — convert extracted document content to an Excel workbook
+	- `IPresentation ExtractDataAsPresentation(Stream input)` — convert extracted document content to a presentation (one slide per page)
+	- `string ExtractKeyValuePairs(Stream input)` — extract key-value pairs as JSON
+	- `string DetectDocumentType(Stream input)` — detect the document type name
+	- `DocumentTypeResult DetectDocumentType(Stream input, bool includeDetectionDetails)` — detect the document type with optional details
 
 - Asynchronous methods:
 	- `Task<string> ExtractDataAsJsonAsync(Stream input, CancellationToken cancellationToken = default)`

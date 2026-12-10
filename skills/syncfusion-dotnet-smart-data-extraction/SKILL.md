@@ -21,6 +21,9 @@ This skill supports one operational mode — generating C# code for the user's p
 - **Barcode detection**: Identifies and decodes barcodes with confidence scoring.
 - **Page-level control**: Extract data from specific pages or defined page ranges.
 - **Confidence threshold**: Results are filtered based on a configurable confidence score (0.0–1.0).
+- **Office conversion**: Convert PDFs and images to Word, HTML, Excel and PowerPoint; scanned pages can be kept as images with `PreserveScannedPagesAsImages`.
+- **Key-value extraction**: Extract key-value pairs as JSON with `ExtractKeyValuePairs`.
+- **Document type detection**: Classify a document with `DetectDocumentType`.
 
 ## Prerequisites
 
@@ -74,10 +77,10 @@ All templates and snippets are in the `references/` folder:
 | File | Contents |
 |---|---|
 | **document-structure.md** | Quick extractor setup and usage snippets |
-| **extract-data.md** | Examples: ExtractDataAsJson, ExtractDataAsMarkdown, ExtractDataAsPdfStream, ExtractDataAsPdfDocument, ExtractDataAsMarkdownDocument, ExtractDataAsWordDocument, ExtractDataAsHtml, async variants |
+| **extract-data.md** | Examples: ExtractDataAsJson, ExtractDataAsMarkdown, ExtractDataAsPdfStream, ExtractDataAsPdfDocument, ExtractDataAsMarkdownDocument, ExtractDataAsWordDocument, ExtractDataAsHtml, ExtractDataAsExcel, ExtractDataAsPresentation, ExtractKeyValuePairs, DetectDocumentType, PreserveScannedPagesAsImages, async variants |
 | **extract-table.md** | Table extraction examples (ExtractTableAsJson, ExtractTableAsMarkdown)|
 | **recognize-forms.md** | recognize form fields examples : FormRecognizeOptions, RecognizeFormAsPdfDocument,RecognizeFormAsPdfStream, RecognizeFormAsJson async variants |
-| **data-options.md** | Explanation of `TableExtractionOptions`, `FormRecognizeOptions`, `ConfidenceThreshold` , `PageRange` , `ExtractDataAsPdfDocument` |
+| **data-options.md** | Explanation of `TableExtractionOptions`, `FormRecognizeOptions`, `ConfidenceThreshold` , `PageRange` , `ExtractDataAsPdfDocument`, `PreserveScannedPagesAsImages`, `DocumentTypes` |
 
 ---
 

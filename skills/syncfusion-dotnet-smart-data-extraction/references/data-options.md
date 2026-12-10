@@ -84,6 +84,23 @@ extractor.FormRecognizeOptions = new FormRecognizeOptions
 };
 ```
 
+## PreserveScannedPagesAsImages
+- Type: `bool` (default: `false`)
+- What: Property on `DataExtractor`. When `true`, scanned PDF pages or input images are inserted as pictures in the output instead of being converted through OCR. Applies to `ExtractDataAsWordDocument`, `ExtractDataAsExcel` and `ExtractDataAsPresentation`; ignored for selectable PDFs.
+
+Usage:
+```csharp
+extractor.PreserveScannedPagesAsImages = true;
+```
+
+---
+
+## DocumentTypes
+- Type: `DocumentTypeDefinitionCollection` (read-only property on `DataExtractor`)
+- What: Holds document type schemas that `DetectDocumentType` uses when classifying a document.
+
+---
+
 ## Configurable OCR settings
 
 Usage: 
