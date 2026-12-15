@@ -21,6 +21,7 @@
 - [Background Images](#background-images)
 - [Hyperlinks](#hyperlinks)
 - [Borderless Tables](#borderless-tables)
+- [PDF Grid Border Customization](#pdf-grid-border-customization)
 - [Nested Tables](#nested-tables)
 - [Horizontal Overflow](#horizontal-overflow)
 - [Templates](#templates)
@@ -598,6 +599,50 @@ document.save('Output.pdf');
 document.destroy();
 ```
 
+## PDF Grid Border Customization
+
+Borders can be customized at four levels through the `border` property: grid (`PdfGridStyle`), column (`PdfGridColumnStyle`), row (`PdfGridRowStyle`), and cell (`PdfGridCellStyle`).
+
+Each level accepts either:
+- `PdfPen` - uniform width, color, and dash style for all four sides.
+- `PdfGridBorder` - independent `left`, `right`, `top`, and `bottom` styling through `PdfGridBorderPen`. At the grid level, `type` (`PdfGridBorderType`) selects which border segments are displayed.
+
+`PdfGridBorderType` values (combine with bitwise `|`): `None`, `All` (default), `Outside`, `Inside`, `InsideHorizontal`, `InsideVertical`, `Left`, `Right`, `Top`, `Bottom`.
+
+Precedence (highest to lowest): **Cell** → **Row** → **Column** → **Grid** → **Default Style**. Properties not set at a higher level are inherited from the next level down.
+
+```typescript
+import { PdfColumnInformation, PdfDashStyle, PdfDocument, PdfGrid, PdfGridBorderType, PdfGridPen, PdfPage } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let gray: PdfGridPen = { color: { r: 128, g: 128, b: 128 } };
+let blue: PdfGridPen = { color: { r: 0, g: 0, b: 255 }, style: PdfDashStyle.dash };
+let green: PdfGridPen = { color: { r: 0, g: 128, b: 0 } };
+let red: PdfGridPen = { color: { r: 255, g: 0, b: 0 } };
+let source: object[] = [
+  { name: 'Anna', maths: 99, percentage: '97.3' },
+  { name: 'Thomas', maths: 45, percentage: '68.3' }
+];
+let columns: PdfColumnInformation[] = [
+  { field: 'name', headerText: 'Student', width: 100 },
+  { field: 'maths', headerText: 'Maths', width: 70 },
+  // Column level
+  { field: 'percentage', headerText: 'Percentage', width: 90, style: { border: { width: 1.5, left: blue, right: blue, top: blue, bottom: blue } } }
+];
+let grid: PdfGrid = new PdfGrid(source, columns);
+// Grid level: only the outer border
+grid.style = { border: { type: PdfGridBorderType.None | PdfGridBorderType.Outside, pen: { width: 1, left: gray, right: gray, top: gray, bottom: gray } } };
+// Row level
+grid.getRow(0).style = { border: { width: 2, left: green, right: green, top: green, bottom: green } };
+// Cell level
+grid.getRow(1).cells[1].style = { border: { width: 2, left: red, right: red, top: red, bottom: red } };
+grid.draw(page, { x: 10, y: 10 });
+document.save('Output.pdf');
+document.destroy();
+```
+
+> **Note:** `type` is available only at the grid level. Combining `PdfGridBorderType.All` with other types excludes those borders (for example, `All | InsideVertical` omits inner verticals). Setting `border` with a `PdfPen` replaces all four sides, while `PdfGridBorderPen` overrides specific sides and inherits the rest from lower-precedence levels.
 
 ## Nested Tables
 

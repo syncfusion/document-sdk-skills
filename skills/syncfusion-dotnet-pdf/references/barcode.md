@@ -167,6 +167,22 @@ barcode.Draw(page, new PointF(25, 70));
 
 To export barcodes as images on .NET Core, reference [Syncfusion.Pdf.Imaging.Net.Core](https://www.nuget.org/packages/Syncfusion.Pdf.Imaging.Net.Core/).
 
+## Add a barcode form field
+
+A barcode form field encodes the values of other form fields. Set `Fields` to the names of those fields. The fields must already exist in `Form.Fields`. The class is in `Syncfusion.Pdf.Interactive`.
+
+```csharp
+PdfBarcodeField barcode = new PdfBarcodeField(page, "TabBarcode", new Pdf417Options(Pdf417ErrorCorrectionLevel.Level2, 3, 4f));
+barcode.Bounds = new RectangleF(0, 0, 144, 72);
+barcode.Fields = new[] { "TabSourceA", "TabSourceB" };
+barcode.ValueFormat = PdfBarcodeValueFormat.TabDelimited;
+barcode.IncludeFieldNames = true;
+
+document.Form.Fields.Add(barcode);
+```
+
+`ValueFormat` accepts `PdfBarcodeValueFormat.TabDelimited`, `Xml`, or `CustomScript`. With `TabDelimited`, `IncludeFieldNames` writes the field names as a header line. The `Xml` format always includes the field names.
+
 ## Related
 
 - [pdf-graphics.md](pdf-graphics.md)

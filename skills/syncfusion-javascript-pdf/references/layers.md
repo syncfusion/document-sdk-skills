@@ -15,6 +15,7 @@
 - [Layer Content](#layer-content)
 	- [Drawing on Layers](#drawing-on-layers)
 	- [Multiple Pages](#multiple-pages)
+- [Creating Layer Groups](#creating-layer-groups)
 - [Layer Management](#layer-management)
 	- [Accessing Layers](#accessing-layers)
 	- [Removing Layers](#removing-layers)
@@ -269,6 +270,27 @@ let graphics2: PdfGraphics = layer.createGraphics(page2);
 graphics2.drawString('Layer on page 2', font, {x: 50, y: 50, width: 100, height: 200}, new PdfBrush({r: 0, g: 0, b: 255}));
 
 document.save('output.pdf');
+document.destroy();
+```
+
+## Creating Layer Groups
+
+Group related layers into a named `PdfLayerGroup` to organize the Layers panel. Use `layers.addGroup(name)` to create a group, `group.add(name)` to add layers, and `group.addGroup(name)` for nested groups. `PdfLayerCollection.at(index)` returns a `PdfLayer` or `PdfLayerGroup`; check with `instanceof PdfLayerGroup` before reading or updating the group's `name`.
+
+```typescript
+import { PdfDocument, PdfPage, PdfLayerCollection, PdfLayerGroup, PdfLayer, PdfGraphics, PdfPen } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let layers: PdfLayerCollection = document.layers;
+let group: PdfLayerGroup = layers.addGroup('Shapes');
+let lineLayer: PdfLayer = group.add('Line');
+let boxLayer: PdfLayer = group.add('Box');
+let graphics: PdfGraphics = lineLayer.createGraphics(page);
+graphics.drawLine(new PdfPen({ r: 0, g: 0, b: 0 }, 1), { x: 100, y: 100 }, { x: 300, y: 200 });
+graphics = boxLayer.createGraphics(page);
+graphics.drawRectangle({ x: 100, y: 250, width: 200, height: 100 }, new PdfPen({ r: 0, g: 0, b: 255 }, 2));
+document.save('Output.pdf');
 document.destroy();
 ```
 

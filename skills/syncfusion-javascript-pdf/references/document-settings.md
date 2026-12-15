@@ -6,6 +6,7 @@
 - [Opening and Saving Documents](#opening-and-saving-documents)
 - [Page Settings](#page-settings)
 - [Document Properties](#document-properties)
+- [Linearization (Fast Web View)](#linearization-fast-web-view)
 - [Incremental Updates](#incremental-updates)
 - [Flattening Content](#flattening-content)
 - [Best Practices](#best-practices)
@@ -269,6 +270,31 @@ document.destroy();
 | **language** | Document language | "en-US", "fr-FR", "de-DE" |
 | **creationDate** | When document was created | `new Date()` |
 | **modificationDate** | When document was last modified | `new Date()` |
+
+## Linearization (Fast Web View)
+
+A linearized PDF, also known as **Fast Web View**, is organized so that a browser or PDF viewer can render the first page before the entire file is downloaded. Linearization writes the page tree, cross-reference, and other critical structures first, followed by the page content. It is especially useful for large documents delivered over the web.
+
+Newly created and existing documents can be saved in a linearized format through the `linearization` property of `PdfFileStructure` (`document.fileStructure`):
+
+```typescript
+import { PdfDocument } from '@syncfusion/ej2-pdf';
+
+// Create a new PDF document.
+let document: PdfDocument = new PdfDocument();
+// Alternatively, load an existing document.
+// let document: PdfDocument = new PdfDocument(data);
+// Enable linearization for fast web view.
+document.fileStructure.linearization = true;
+// Save the document to a file.
+document.save('linearized.pdf');
+// Close the document.
+document.destroy();
+```
+
+> **Note:** When loading an existing PDF document, read `linearization` to determine whether the document is already linearized. Set `linearization` to `true` before calling `save()` to create or convert a document to a linearized PDF.
+
+---
 
 ## Incremental Updates
 

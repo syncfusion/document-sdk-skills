@@ -59,6 +59,32 @@ var options = new PdfCompressionOptions { OptimizePageContents = true };
 var options = new PdfCompressionOptions { RemoveMetadata = true };
 ```
 
+### Downsample images to a target DPI
+
+Downsampling applies only to images whose effective DPI is above `TargetDpi`. `TargetDpi` accepts 36 to 2400 (default 150).
+
+```csharp
+var options = new PdfCompressionOptions { CompressImages = true, DownsampleImages = true, TargetDpi = 150 };
+loaded.Compress(options);
+```
+
+### Choose a downsampling algorithm
+
+`DownsampleAlgorithm` accepts `Bicubic` (default), `Bilinear`, `Lanczos`, or `NearestNeighbor`.
+
+```csharp
+options.DownsampleAlgorithm = DownsamplingAlgorithm.Lanczos;
+```
+
+### Encode images as JPEG 2000
+
+`EnableJpxDecode` re-encodes images as `JPXDecode` instead of JPEG (`DCTDecode`). It applies only when `CompressImages` is `true`. Some older viewers do not render JPEG 2000 images, so check the target viewers first.
+
+```csharp
+var options = new PdfCompressionOptions { CompressImages = true, ImageQuality = 50, EnableJpxDecode = true };
+loaded.Compress(options);
+```
+
 ### (Optional) Advanced reductions
 
 Depending on your workflow, you may also disable incremental updates (forces full rewrite) or flatten/remove forms & annotations to shrink size further.

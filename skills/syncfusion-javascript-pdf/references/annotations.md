@@ -14,6 +14,8 @@
    - [File Attachment Annotation](#file-attachment-annotation)
    - [URI Annotation](#uri-annotation)
    - [Document Link Annotation](#document-link-annotation)
+   - [File Link Annotation](#file-link-annotation)
+   - [Multimedia and Other Annotation Types](#multimedia-and-other-annotation-types)
    - [Watermark Annotation](#watermark-annotation)
    - [Redaction Annotation](#redaction-annotation)
 3. [Custom Appearance in Stamp Annotation](#custom-appearance-in-stamp-annotation)
@@ -223,7 +225,7 @@ let page: PdfPage = document.addPage();
 
 let attachment: PdfAttachmentAnnotation = new PdfAttachmentAnnotation(
   { x: 300, y: 200, width: 30, height: 30 },
-  new PdfAttachment('Nature.jpg', imageData), // imageData: Uint8Array or Base64 string
+  new PdfAttachment(imageData, 'Nature.jpg'), // imageData: Uint8Array or Base64 string
   {
     text: 'Attachment',
     icon: PdfAttachmentIcon.pushPin,
@@ -235,6 +237,29 @@ let attachment: PdfAttachmentAnnotation = new PdfAttachmentAnnotation(
 page.annotations.add(attachment);
 
 document.save('output.pdf');
+document.destroy();
+```
+
+#### Document attachments and launch actions
+
+Files can also be embedded at document level with `PdfAttachment` and `document.attachments` (works for new and existing documents). Set `mimeType` and `description` as needed.
+
+```typescript
+import { PdfDocument, PdfPage, PdfAttachment, PdfButtonField, PdfJavaScriptAction } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let fileName: string = 'input.txt';
+let attachment: PdfAttachment = new PdfAttachment(attachmentData, fileName);
+attachment.mimeType = 'text/plain';
+attachment.description = 'Input text file';
+document.attachments.add(attachment);
+// Button that opens the embedded file; the name must match the attachment file name exactly
+let button: PdfButtonField = new PdfButtonField(page, 'OpenAttachment', { x: 20, y: 20, width: 140, height: 30 });
+button.text = 'Open attachment';
+button.actions.mouseUp = new PdfJavaScriptAction('this.exportDataObject({ cName: "' + fileName + '", nLaunch: 2 });');
+document.form.add(button);
+document.save('Output.pdf');
 document.destroy();
 ```
 
@@ -339,6 +364,113 @@ let redactionAnnotation: PdfRedactionAnnotation = new PdfRedactionAnnotation(
   }
 );
 page.annotations.add(redactionAnnotation);
+
+document.save('output.pdf');
+document.destroy();
+```
+
+### File Link Annotation
+
+Link to an external file with `PdfFileLinkAnnotation`; the `action` option takes a JavaScript string.
+
+```typescript
+import { PdfDocument, PdfPage, PdfFileLinkAnnotation } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let fileLink: PdfFileLinkAnnotation = new PdfFileLinkAnnotation(
+  { x: 100, y: 150, width: 120, height: 18 },
+  'logo.png',
+  {
+    text: 'Open attachment',
+    author: 'Syncfusion',
+    subject: 'File Link Annotation',
+    color: { r: 0, g: 0, b: 255 },
+    action: "app.alert('Launching file')"
+  }
+);
+page.annotations.add(fileLink);
+document.save('output.pdf');
+document.destroy();
+```
+
+### Multimedia and Other Annotation Types
+
+All of these are added with `page.annotations.add(annotation)`. Media data is a `Uint8Array`.
+
+```typescript
+import { PdfDocument, PdfPage, Pdf3DAnnotation, Pdf3DAnnotationType, Pdf3DActivationMode, Pdf3DProjectionType, PdfSoundAnnotation, PdfSoundIcon, PdfRichMediaAnnotation, PdfRichMediaContentType, PdfRichMediaActivationMode, PdfRichMediaPresentationStyle, PdfMovieAnnotation, PdfMoviePlayMode, PdfScreenAnnotation, PdfScreenAnnotationHighlightMode, PdfScreenAnnotationTrigger, PdfTrapNetAnnotation, PdfProjectionAnnotation, PdfPrinterMarkAnnotation, PdfPrinterMarkType } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+
+// 3D annotation from U3D model bytes
+page.annotations.add(new Pdf3DAnnotation(
+  { x: 50, y: 50, width: 300, height: 250 },
+  {
+    data: modelBytes,
+    type: Pdf3DAnnotationType.U3D,
+    views: [{ name: 'Front', projection: Pdf3DProjectionType.Perspective }],
+    defaultView: 0,
+    activation: { mode: Pdf3DActivationMode.PageOpen, showToolbar: true }
+  }
+));
+
+// Sound annotation from WAV bytes
+page.annotations.add(new PdfSoundAnnotation(
+  { x: 50, y: 320, width: 24, height: 24 },
+  { data: wavBytes, fileName: 'sound.wav', icon: PdfSoundIcon.Speaker }
+));
+
+// Rich media annotation from video bytes
+page.annotations.add(new PdfRichMediaAnnotation(
+  { x: 50, y: 360, width: 320, height: 240 },
+  videoBytes,
+  {
+    fileName: 'video.mp4',
+    mimeType: 'video/mp4',
+    contentType: PdfRichMediaContentType.Video,
+    activationMode: PdfRichMediaActivationMode.PageVisible,
+    presentationStyle: PdfRichMediaPresentationStyle.Embedded
+  }
+));
+
+// Movie annotation
+page.annotations.add(new PdfMovieAnnotation(
+  { x: 50, y: 50, width: 320, height: 240 },
+  movieBytes,
+  { fileName: 'movie.mp4', mimeType: 'video/mp4', showControls: true, playMode: PdfMoviePlayMode.Once, volume: 0.5 }
+));
+
+// Screen annotation
+page.annotations.add(new PdfScreenAnnotation(
+  { x: 50, y: 50, width: 320, height: 240 },
+  mediaBytes,
+  {
+    fileName: 'video.mp4',
+    mimeType: 'video/mp4',
+    highlightMode: PdfScreenAnnotationHighlightMode.Invert,
+    activationTrigger: PdfScreenAnnotationTrigger.MouseUp,
+    deactivationTrigger: PdfScreenAnnotationTrigger.MouseExit
+  }
+));
+
+// Trap network annotation covering the page
+let trap: PdfTrapNetAnnotation = new PdfTrapNetAnnotation({ x: 0, y: 0, width: page.size.width, height: page.size.height });
+trap.lastModified = 'D:20240101120000Z'; // PDF date string
+page.annotations.add(trap);
+
+// Projection annotation
+let projection: PdfProjectionAnnotation = new PdfProjectionAnnotation({ x: 100, y: 100, width: 200, height: 100 });
+projection.author = 'Reviewer';
+projection.subject = 'Projection';
+page.annotations.add(projection);
+
+// Printer mark (crop marks)
+page.annotations.add(new PdfPrinterMarkAnnotation(
+  { x: 0, y: 0, width: page.size.width, height: page.size.height },
+  { type: PdfPrinterMarkType.Crop, color: { r: 0, g: 0, b: 0 }, lineLength: 18, lineWidth: 0.5 }
+));
 
 document.save('output.pdf');
 document.destroy();

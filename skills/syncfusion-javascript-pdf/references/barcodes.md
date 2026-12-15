@@ -1,11 +1,12 @@
 # PDF Barcodes
 
-The Syncfusion JavaScript PDF Library lets you draw bidimensional (2D) barcodes as vector graphics directly on PDF pages.
+The Syncfusion JavaScript PDF Library lets you draw unidimensional (1D) and bidimensional (2D) barcodes as vector graphics directly on PDF pages.
 
 ## Table of Contents
 
 - [Overview](#overview)
 - [Supported Barcode Types](#supported-barcode-types)
+- [Adding a 1D Barcode](#adding-a-1d-barcode)
 - [Adding a 2D Barcode](#adding-a-2d-barcode)
   - [QR Code](#qr-code)
   - [Data Matrix](#data-matrix)
@@ -20,7 +21,7 @@ The Syncfusion JavaScript PDF Library lets you draw bidimensional (2D) barcodes 
 
 ## Overview
 
-Bidimensional (2D) barcodes encode data in a matrix or stacked pattern. All 2D barcode classes derive from `PdfBidimensionalBarcode` and share the `draw()` method, which accepts a `PdfPage` or `PdfGraphics` target together with the bounds of the barcode, and returns the bounds actually occupied by the barcode (`PdfRect`).
+Unidimensional (1D) barcodes encode data in a sequence of bars and spaces of varying widths. Bidimensional (2D) barcodes encode data in a matrix or stacked pattern. All 2D barcode classes derive from `PdfBidimensionalBarcode` and share the `draw()` method, which accepts a `PdfPage` or `PdfGraphics` target together with the bounds of the barcode, and returns the bounds actually occupied by the barcode (`PdfRect`).
 
 Barcodes are drawn as vector graphics and remain sharp at any zoom level.
 
@@ -30,11 +31,49 @@ Barcodes are drawn as vector graphics and remain sharp at any zoom level.
 
 | Symbol | Class | Category | Supported Characters | Capacity / Length |
 |---|---|---|---|---|
+| Code 39 | `PdfCode39Barcode` | 1D (linear) | Digits, uppercase letters, `- . $ / + %` and space. `*` is reserved. | Variable. Optional Mod-43 check digit (`enableCheckDigit`). |
+| Code 39 Extended | `PdfCode39ExtendedBarcode` | 1D (linear) | Full ASCII (0-127). | Variable. Optional Mod-43 check digit (`enableCheckDigit`). |
+| Code 11 | `PdfCode11Barcode` | 1D (linear) | Digits and `-`. | Variable. Optional C and K check digits (`enableCheckDigit`). |
+| Codabar | `PdfCodabarBarcode` | 1D (linear) | Digits and `- $ : / . +`. Start/stop symbols are added automatically. | Variable. |
+| Code 32 | `PdfCode32Barcode` | 1D (linear) | Digits, with an optional leading `A`. | Exactly 8 digits after the optional `A` prefix. The decimal check digit is always computed and encoded. |
+| Code 93 | `PdfCode93Barcode` | 1D (linear) | Digits, uppercase letters, `- . $ / + %` and space. | Variable. The two Mod-47 check characters (`C` and `K`) are always encoded. |
+| Code 93 Extended | `PdfCode93ExtendedBarcode` | 1D (linear) | Full ASCII (0-127), encoded as Code 93 shift sequences. | Variable. The two Mod-47 check characters are always encoded. |
+| Code 128 | `PdfCode128Barcode` | 1D (linear) | Full ASCII (0-127). The code set (A, B, or C) is selected automatically per character; pairs of digits are encoded in code set C. | Variable. The Mod-103 check character is always encoded. |
+| Code 128A / 128B / 128C | `PdfCode128ABarcode` / `PdfCode128BBarcode` / `PdfCode128CBarcode` | 1D (linear) | A: ASCII control characters (0-31), digits, uppercase letters, and the symbols `!"#$%&'()*+,-./:;<=>?@[\]^_`. B: ASCII (32-127). C: digit pairs (`00` to `99`). | Variable. The Mod-103 check character is always encoded. C: an even number of digits; an odd-length payload is left-padded with a `0` for encoding and the caption keeps the original text. |
+| GS1 Code 128 | `PdfGs1Code128Barcode` | 1D (linear) | GS1 element strings as `(AI)value` pairs, e.g. `(01)12345678901231(10)ABC123`. AIs follow the GS1 General Specifications. | Encoded payload (AIs and values) at most 48 characters; FNC1 separators are inserted automatically between non-predefined-length groups. Empty text, an unknown or repeated AI, an unpaired parenthesis, an out-of-range length, a non-digit value in a numeric AI, an invalid date, or a payload over 48 characters throws an error. |
+| EAN-13 | `PdfEan13Barcode` | 1D (linear) | Digits. | 12 digits, or 13 with the check digit. |
+| EAN-8 | `PdfEan8Barcode` | 1D (linear) | Digits. | 7 digits, or 8 with the check digit. |
+| UPC-A | `PdfUpcABarcode` | 1D (linear) | Digits. | 11 digits, or 12 with the check digit. |
 | QR Code | `PdfQRBarcode` | 2D (matrix) | Numeric (`0-9`), alphanumeric (`0-9`, `A-Z`, space, `$ % * + - . / :`), and byte data (UTF-8 or ISO-8859-1). `Mixed` mode (default) selects segments automatically. | Up to version 40 at selected error correction level (at most 7,089 digits, 4,296 alphanumeric characters, or 2,953 bytes). |
 | Data Matrix | `PdfDataMatrixBarcode` | 2D (matrix) | ASCII (including digit-pair compaction) or arbitrary bytes (Base256). | Up to the largest symbol size (144 x 144); Base256 payloads up to 1,555 bytes. |
 | PDF417 | `Pdf417Barcode` | 2D (stacked) | Any text encoded as UTF-8. | Up to 1,800 UTF-8 bytes. |
 
-> **Note:** Empty text is not supported. An invalid configuration, a payload that does not fit the selected symbol, or characters not supported by a forced input mode throws an error when `draw()` is called.
+> **Note:** Empty text is not supported. An invalid configuration, a payload that does not fit the selected symbol, characters not supported by the chosen barcode or a forced input mode, or an incorrect check digit throws an error when `draw()` is called.
+
+---
+
+## Adding a 1D Barcode
+
+Every 1D barcode class takes the text to encode and is drawn with `draw()`. The same pattern applies to all 1D classes listed above.
+
+```typescript
+import { PdfDocument, PdfPage, PdfCode39Barcode, PdfBarcodeTextLocation } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let barcode: PdfCode39Barcode = new PdfCode39Barcode('CODE39$');
+// Optional: hide the human-readable text (PdfBarcodeTextLocation: Bottom (default), Top, None)
+// barcode.textLocation = PdfBarcodeTextLocation.None;
+barcode.draw(page, { x: 50, y: 50, width: 200, height: 50 });
+document.save('output.pdf');
+document.destroy();
+```
+
+- A point or zero-sized bounds selects the natural size (from the data, `narrowBarWidth`, and quiet zones); positive bounds scale the barcode and ignore `narrowBarWidth` and `barHeight`. Width and height must both be 0 or both positive, otherwise `draw()` throws.
+- `draw()` returns the rectangle the barcode occupies.
+- Code 39, Code 39 Extended, and Code 11 encode check digits only when `enableCheckDigit` is `true`; EAN-13, EAN-8, UPC-A, Code 32, Code 93, and Code 128 variants always encode them (an incorrect check digit throws). Set `showCheckDigit` to include it in the text.
+- When `textLocation` is not `None`, a `font` is required.
+- A positive `barHeight` sets a fixed bar height; `0` (default) selects about 80 points.
 
 ---
 
@@ -228,6 +267,7 @@ The following valid details and operational constraints apply when drawing barco
    - Barcode natural size is strictly determined by the encoded data length, the `xDimension` (module width in points), and the configured `quietZone`.
    - Passing explicit non-zero `width` and `height` to `draw()` scales the barcode uniformly to fit within those bounds.
    - If the explicit bounds are smaller than the required quiet zone or minimum readable symbol size, `draw()` throws an error.
+   - For 1D barcodes, positive bounds override `barHeight` and scale the bars to fit; bounds smaller than the space needed for the quiet zones, text, and bars make `draw()` throw.
    - Always inspect `draw()`'s return value (`PdfRect` bounds) to accurately position subsequent page content below or beside the barcode.
 
 2. **Square vs Rectangular Geometry:**
@@ -242,6 +282,7 @@ The following valid details and operational constraints apply when drawing barco
    - Scanners require an unobstructed margin around the symbol to distinguish the barcode from surrounding content.
    - Use a `quietZone` of at least **4 modules** for QR Code.
    - Use a `quietZone` of at least **1 to 2 modules** for Data Matrix.
+   - Use at least the standard minimum for the chosen 1D barcode (typically 10 times the `narrowBarWidth`), or reserve the margin with surrounding page space.
    - If `quietZone` is left at `{ all: 0 }`, you must ensure equivalent empty space exists around the drawn position on the page.
 
 5. **Printing Considerations:**

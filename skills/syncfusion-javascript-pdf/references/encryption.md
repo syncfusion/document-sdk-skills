@@ -10,6 +10,7 @@
   - [User Password](#user-password)
   - [Owner Password](#owner-password)
 - [Securing New Documents](#securing-new-documents)
+- [Encryption Options](#encryption-options)
 - [Protecting Existing Documents](#protecting-existing-documents)
 - [Decrypting Documents](#decrypting-documents)
 - [Changing Passwords](#changing-passwords)
@@ -140,6 +141,32 @@ const options: PdfSecurityOptions = {
 document.setSecurity(options);
 
 document.save('SecuredNewDocument.pdf');
+document.destroy();
+```
+
+## Encryption Options
+
+Encryption options decide which parts of a PDF document are encrypted. Set the `encryptionOptions` field of `PdfSecurityOptions` to one of the `PdfEncryptionOptions` values:
+
+| Value | What is encrypted |
+|---|---|
+| `PdfEncryptionOptions.EncryptAll` | All content in the document. |
+| `PdfEncryptionOptions.EncryptAllExceptMetadata` | All content except the metadata. |
+| `PdfEncryptionOptions.EncryptAttachmentsOnly` | Only the embedded file attachments. Requires a user password. |
+
+The following example encrypts an existing PDF document with AES 256-bit Revision 5 encryption and a user password, leaving the metadata unencrypted:
+
+```typescript
+import { PdfDocument, PdfEncryptionOptions, PdfEncryptionType, PdfSecurityOptions } from '@syncfusion/ej2-pdf';
+
+const document: PdfDocument = new PdfDocument(data);
+const options: PdfSecurityOptions = {
+    encryptionType: PdfEncryptionType.aesBit256Rev5,
+    encryptionOptions: PdfEncryptionOptions.EncryptAllExceptMetadata,
+    userPassword: 'password'
+};
+document.setSecurity(options);
+document.save('Output.pdf');
 document.destroy();
 ```
 
@@ -323,6 +350,7 @@ When loading a protected document, the resulting user and owner password propert
 |---|---|
 | AES encryption | `document.setSecurity({ encryptionType: PdfEncryptionType.aesBit256Rev5, ... })` |
 | RC4 encryption | `document.setSecurity({ encryptionType: PdfEncryptionType.rc4Bit128, ... })` |
+| Choose what to encrypt | `document.setSecurity({ encryptionOptions: PdfEncryptionOptions.EncryptAllExceptMetadata, ... })` |
 | Decryption | `document.setSecurity({ userPassword: '', ownerPassword: '', permissions: PdfPermissionFlag.default })` |
 | Change password | `document.setSecurity({ userPassword: 'newPassword' })` |
 | View permissions | `document.permissions` (evaluated with bitwise `&`) |

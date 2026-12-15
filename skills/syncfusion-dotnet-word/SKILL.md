@@ -15,9 +15,9 @@ This skill supports two operational modes — generating C# code for the user's 
 
 ## Key Capabilities
 
-- **Create & Edit:** Documents (.docx, .doc, .rtf, .txt, .xml), paragraphs, headings, styles, lists, tables, charts, shapes, images, hyperlinks, bookmarks, watermarks, headers/footers, form fields, content controls, SmartArt, OLE objects, embed fonts while saving Word documents
+- **Create & Edit:** Documents (.docx, .doc, .rtf, .txt, .xml), paragraphs, headings, styles, lists, tables, charts, shapes, images, hyperlinks, bookmarks, watermarks, headers/footers, form fields, content controls, building blocks, SmartArt, OLE objects, embed fonts while saving Word documents
 - **Advanced Features:** Mail merge (DataTable, JSON, XML, custom objects), track changes, comments, mathematical equations (LaTeX), compare/split/merge documents, table of contents
-- **Conversion:** Word to PDF (font embedding, custom font registration, PDF/A, accessibility), Word to Image (PNG, JPEG, BMP, TIFF, custom font registration), HTML ↔ DOCX, RTF ↔ DOCX, Text ↔ DOCX, XML ↔ DOCX
+- **Conversion:** Word to PDF (font embedding, custom font registration, PDF/A, accessibility), Word to Image (PNG, JPEG, BMP, TIFF, custom font registration), HTML ↔ DOCX, MHTML ↔ DOCX, ODT ↔ DOCX, EPUB ↔ DOCX, RTF ↔ DOCX, Text ↔ DOCX, XML ↔ DOCX
 - **Security:** Password encryption/decryption, document protection with editable ranges, macro management, and digital signatures
 
 ## Prerequisites
@@ -121,14 +121,16 @@ All templates and snippets are in the `references/` folder:
 | **merge-word-documents.md** | Merge documents in new page, same page, maintain imported list styles |
 | **table-of-contents.md** | Add TOC, update, apply switches, custom styles, table of figures, remove TOC |
 | **compare-word-documents.md** | Compare two Word documents, set author and date, comparison options, ignore format changes |
-| **html-conversions.md** | Convert HTML to DOCX, convert DOCX to HTML, XHTML validation, customize images (import/export), CSS selectors, export options, headers/footers export |
+| **html-conversions.md** | Convert HTML to DOCX, convert MHTML to DOCX, convert DOCX to HTML, convert DOCX to MHTML, XHTML validation, customize images (import/export), CSS selectors, export options, headers/footers export |
 | **rtf-conversions.md** | Convert RTF to DOCX, convert DOCX to RTF, preserve formatting and content |
 | **markdown-conversion.md** | Convert Markdown to DOCX, convert DOCX to Markdown, customize images, CommonMark and GitHub-flavored syntax support |
 | **text-conversions.md** | Convert Text to DOCX, convert DOCX to Text, extract plain text, preserve text content |
 | **xml-conversions.md** | Convert Word to XML (WordML), convert XML to Word, Word Processing XML format (2007+) |
 | **word-to-pdf.md** | Convert DOCX to PDF, embed fonts, custom font registration, PDF/A conformance, accessible PDF, preserve form fields, font substitution, fallback fonts by script type and Unicode ranges |
 | **word-to-image.md** | Convert DOCX to Image, custom font registration, convert specific page or page range to image |
-| **word-to-odt.md** | Convert Word to ODT, preserve formatting and content, supported document elements, text formatting |
+| **odt-conversions.md** | Convert Word to ODT, convert ODT to Word, preserve formatting and content, supported document elements, text formatting |
+| **epub-conversions.md** | Convert EPUB to DOCX, convert DOCX to EPUB |
+| **building-blocks.md** | Create building blocks with GlossaryDocument (name, gallery, category, description, behavior), add formatted content, create and insert AutoText with an AUTOTEXT field, access and modify existing building blocks, remove building blocks |
 | **encryption.md** | Encrypt with password, open encrypted doc, remove encryption, protect from editing, editable ranges |
 | **digital-signature.md** | Add invisible digital signatures, insert and sign one or multiple visible signature lines, specify the signature standard, validate, inspect, and remove signatures; snippets are common to cross-platform and Windows-specific apps |
 | **watermark.md** | Text and picture watermarks, watermark layout, scaling, washout effect, remove watermark |

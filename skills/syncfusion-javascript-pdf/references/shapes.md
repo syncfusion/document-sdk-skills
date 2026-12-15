@@ -16,6 +16,7 @@
   - [Polygon](#polygon)
   - [Bezier Curve](#bezier-curve)
 - [Custom Paths](#custom-paths)
+- [Shape Pagination](#shape-pagination)
 - [Best Practices](#best-practices)
 - [Related References](#related-references)
 
@@ -339,6 +340,34 @@ graphics.scaleTransform(2.0, 2.0);  // Scale 2x
 graphics.drawEllipse({ x: 10, y: 10, width: 50, height: 50}, pen);
 graphics.restore(state);
 ```
+
+## Shape Pagination
+
+Shape pagination continues a large shape across multiple pages. Define a `PdfShapeElement` (shape, brush, and `layoutFormat`) and draw it with `PdfPage.drawShapeElement`. The returned `PdfLayoutResult` contains the last page and layout bounds.
+
+```typescript
+import { PdfDocument, PdfPage, PdfBrush, PdfShapeElement, PdfShapeType, PdfLayoutType, PdfLayoutBreakType } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+// Ellipse taller than the page; x and y of the bounds define the starting position
+let element: PdfShapeElement = {
+    shape: {
+        type: PdfShapeType.Ellipse,
+        bounds: { x: 20, y: 20, width: 100, height: 1000 }
+    },
+    brush: new PdfBrush({ r: 165, g: 42, b: 42 }),
+    layoutFormat: {
+        layoutType: PdfLayoutType.paginate,
+        breakType: PdfLayoutBreakType.fitPage
+    }
+};
+page.drawShapeElement(element);
+document.save('Output.pdf');
+document.destroy();
+```
+
+`PdfShapeElement` supports these shape types: `Line`, `BezierCurve`, `Arc`, `Rectangle`, `Ellipse`, `Pie`, `Polygon`, `Path`, and `RoundedRectangle`.
 
 ## Best Practices
 

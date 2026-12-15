@@ -350,6 +350,20 @@ using (PdfLoadedDocument document = new PdfLoadedDocument("Input.pdf"))
 
 ---
 
+## Set a name entry on an annotation
+
+`SetNameEntry(key, name)` stores a native PDF name value in the annotation dictionary. `Name` sets the annotation identifier, which is separate from the name entry. This example writes `/Name /Approved` on a rubber stamp.
+
+```csharp
+PdfRubberStampAnnotation stamp = new PdfRubberStampAnnotation(new RectangleF(40, 40, 160, 45));
+stamp.Name = "review-stamp-1";
+stamp.SetNameEntry("Name", "Approved");
+
+page.Annotations.Add(stamp);
+```
+
+---
+
 ## Key APIs
 
 | Member | Description |
@@ -375,6 +389,7 @@ using (PdfLoadedDocument document = new PdfLoadedDocument("Input.pdf"))
 | `PdfAnnotation.ReviewHistory` | Collection of review-state popup annotations attached to this annotation |
 | `PdfLoadedAnnotation.CreationDate` | Retrieves the creation date of an existing annotation |
 | `PdfLoadedAnnotation.Type` | Returns the `PdfLoadedAnnotationTypes` enum value for the annotation |
+| `PdfAnnotation.SetNameEntry(string, string)` | Stores a native PDF name value (for example, `/Name /Approved`) in the annotation dictionary |
 
 ---
 

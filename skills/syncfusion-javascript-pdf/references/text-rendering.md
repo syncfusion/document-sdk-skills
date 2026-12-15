@@ -14,6 +14,8 @@
 	- [Text Alignment Options](#text-alignment-options)
 	- [LineLimit and NoClip Properties](#linelimit-and-noclip-properties)
 - [Graphics State Management](#graphics-state-management)
+- [OpenType Fonts](#opentype-fonts)
+- [Complex Script Text Rendering](#complex-script-text-rendering)
 - [Best Practices](#best-practices)
 
 ## Overview
@@ -262,6 +264,43 @@ document.save('Output.pdf');
 // Close the document
 document.destroy();
 ```
+
+## OpenType Fonts
+
+Embed an OpenType (`.otf`) font with `PdfDocument.embedFont`, passing the font data (`Uint8Array` or base64 `string`) and size, then draw with `drawString`.
+
+```typescript
+import { PdfDocument, PdfPage, PdfTrueTypeFont, PdfBrush } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+// `data` holds the raw .otf bytes (Uint8Array) or a base64 string
+let font: PdfTrueTypeFont = document.embedFont(data, 14);
+page.graphics.drawString('Hello World', font, { x: 10, y: 20, width: 200, height: 30 }, new PdfBrush({ r: 0, g: 0, b: 255 }));
+document.save('Output.pdf');
+document.destroy();
+```
+
+> **Note:** OpenType fonts are recommended for advanced typographic needs such as ligatures, stylistic alternates, and extended glyph support; TrueType fonts suit standard text rendering.
+
+## Complex Script Text Rendering
+
+To draw complex-script text (for example Tamil, Hindi, Marathi, Malayalam), set `complexScript` to `true` on `PdfStringFormat` and pass it to `drawString`. Use a Unicode TrueType font that contains the required glyphs.
+
+```typescript
+import { PdfDocument, PdfPage, PdfTrueTypeFont, PdfStringFormat, PdfBrush } from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let font: PdfTrueTypeFont = new PdfTrueTypeFont(fontData, 14);
+let format: PdfStringFormat = new PdfStringFormat();
+format.complexScript = true;
+page.graphics.drawString('வணக்கம்', font, { x: 20, y: 20, width: 300, height: 100 }, new PdfBrush({ r: 0, g: 0, b: 0 }), format);
+document.save('output.pdf');
+document.destroy();
+```
+
+Shaping can also be enabled for form fields with `document.form.complexScript = true` (text box, combo box, list box, and button fields) and for free-text annotations with `annotation.complexScript = true` (the `textDirection` property sets the direction).
 
 ## Font Embedding and Management
 

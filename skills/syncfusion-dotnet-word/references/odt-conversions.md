@@ -1,6 +1,6 @@
-# Word to ODT Conversions
+# ODT Conversions
 
-> Word-to-ODT conversion — converting Word documents (DOCX, DOC) to OpenDocument Text (ODT) format, preserving formatting, styles, and content with cross-platform and Windows-specific approaches.
+> ODT conversion — converting Word documents (DOCX, DOC) to OpenDocument Text (ODT) format and ODT documents to Word, preserving formatting, styles, and content with cross-platform and Windows-specific approaches.
 
 ---
 
@@ -64,6 +64,26 @@ using (FileStream docStream = new FileStream("Input.docx", FileMode.Open, FileAc
 WordDocument document = new WordDocument("Input.docx", FormatType.Docx);
 document.Save("Output.odt", FormatType.Odt);
 document.Close();
+```
+
+---
+
+## Convert ODT to Word
+
+### Minimal Code
+
+#### Common for Cross-Platform and Windows-Specific
+```csharp
+FileStream fileStreamPath = new FileStream("Input.odt", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+//Opens an existing ODT document from file system through constructor of WordDocument class
+using (WordDocument document = new WordDocument(fileStreamPath, FormatType.Odt))
+{
+    //Saves the Word document to MemoryStream
+    MemoryStream stream = new MemoryStream();
+    document.Save(stream, FormatType.Docx);
+    //Closes the Word document
+    document.Close();
+}
 ```
 
 ---

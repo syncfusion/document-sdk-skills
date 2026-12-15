@@ -324,7 +324,7 @@ List<X509Certificate2> certificates = new List<X509Certificate2>();
 certificates.Add(new X509Certificate2(Convert.FromBase64String(PublicCert)));
 signature.AddExternalSigner(externalSignature, certificates, null);
 ```
-```Helper Class 
+```csharp
 		// Create the external signer class and sign the document hash
         class ExternalSigner : IPdfExternalSigner
         {
@@ -365,7 +365,7 @@ signature.AddExternalSigner(externalSignature, certificates, null);
 ---
 
 ## Deferred signing in PDF document
-````csharp
+```csharp
 		//Creates a digital signature with empty sign.
         PdfSignature signature = new PdfSignature(loadedDocument, loadedDocument.Pages[0], null, "Signature");
         //Sets the signature information.
@@ -395,7 +395,7 @@ signature.AddExternalSigner(externalSignature, certificates, null);
     PdfSignature.ReplaceEmptySignature(inputFileStream, pdfPassword, outputFileStream, signatureName, externalSigner, publicCertificates);
 ```
 
-```Helper Class 
+```csharp
 /// <summary>
     /// Represents to sign an empty signature from the external signer.
     /// </summary>
@@ -471,6 +471,186 @@ signature.AddExternalSigner(externalSignature, certificates, null);
 
 ---
 
+## Lock fields when a signature field is signed
+
+`PdfSignatureLockOptions` sets which form fields become read-only after the signature field is signed. `PdfSignatureLockAction.Include` locks only the listed fields. `Exclude` locks every field except the listed fields. `All` locks every field, and it is the default. The third argument sets the certification flags.
+
+```csharp
+PdfSignatureField approval = new PdfSignatureField(page, "ManagerApproval");
+approval.LockOptions = new PdfSignatureLockOptions(
+    PdfSignatureLockAction.Include,
+    new string[] { "Applicant.Name", "Applicant.Department" },
+    PdfCertificationFlags.AllowFormFill);
+
+document.Form.Fields.Add(approval);
+```
+
+---
+
+## Verify a certificate chain offline
+
+`PdfCertificateValidator` checks a signer certificate chain against the trusted roots, intermediates, OCSP responses, and CRLs that you supply. Revocation files must be binary DER, not PEM. Set `AllowOnlineRevocationCheck` to `false` so the validator makes no network calls.
+
+```csharp
+PdfCertificateValidationOptions options = new PdfCertificateValidationOptions();
+options.TrustedCertificates = new X509Certificate2Collection { root };
+options.IntermediateCertificates = new X509Certificate2Collection { intermediate };
+options.OcspResponses = new List<byte[]> { File.ReadAllBytes("signer_ocsp.der") };
+options.Crls = new List<byte[]> { File.ReadAllBytes("issuer_crl.der") };
+options.ValidationTime = DateTime.UtcNow;
+options.AllowOnlineRevocationCheck = false;
+
+PdfCertificateValidationResult result = new PdfCertificateValidator().Validate(certificate, options);
+Console.WriteLine("Certificate chain status: " + result.Status);
+```
+
+Read the status of each certificate in the chain:
+
+```csharp
+foreach (PdfCertificateValidationEntry entry in result.Certificates)
+{
+    Console.WriteLine(entry.Certificate.Subject + ": " + entry.Status);
+}
+```
+
+To check against local EU trusted lists, disable online fetching and load the list files from a directory:
+
+```csharp
+PdfTrustedListSettings settings = new PdfTrustedListSettings();
+settings.AllowOnlineFetch = false;
+settings.AutoRefresh = false;
+
+PdfTrustedListProvider provider = new PdfTrustedListProvider(settings);
+provider.Load(trustedListDirectory);
+```
+
+Trusted-list options do not expose revocation controls. Use `PdfCertificateValidator` for offline revocation checks.
+
+---
+
+## Sign a PDF with an ML-DSA-65 certificate (quantum-safe)
+
+```csharp
+PdfCertificate certificate = PdfCertificate.FromPem(certificatePem, privateKeyPem);
+
+using PdfDocument document = new PdfDocument();
+PdfPage page = document.Pages.Add();
+
+page.Graphics.DrawString(
+    "ML-DSA-65 Signed Document",
+    new PdfStandardFont(PdfFontFamily.Helvetica, 12),
+    PdfBrushes.Black,
+    new PointF(20, 20));
+
+PdfSignature signature = new PdfSignature(document, page, certificate, "MLDsa65Signature");
+
+signature.Settings.SignatureAlgorithm = PdfSignatureAlgorithm.MLDsa65;
+signature.Settings.DigestAlgorithm = DigestAlgorithm.SHAKE256;
+signature.Settings.CryptographicStandard = CryptographicStandard.CADES;
+
+signature.TimeStampServer = new TimeStampServer(new Uri("http://timestamp.digicert.com"));
+signature.TimeStampReserve = 32768; // bytes reserved in the signature for the timestamp token
+
+```
+
+---
+
+## Sign a PDF with a composite ML-DSA-44 and Ed25519 certificate
+
+A composite signature pairs a post-quantum algorithm with a classical one. This sample uses ML-DSA-44 with Ed25519. The validation result reports each component separately (see the composite validation section below).
+
+Load the private key as a PKCS#8 DER file. Pass the certificates as DER byte arrays, starting with the leaf certificate and followed by the CA certificate. The second argument of `FromPkcs8` is `null` in this sample. Check the API reference for its meaning before you use a non-null value.
+
+```csharp
+PdfCertificate certificate = PdfCertificate.FromPkcs8(privateKeyDer, null, certificates);
+
+using PdfDocument document = new PdfDocument();
+PdfPage page = document.Pages.Add();
+
+PdfSignature signature = new PdfSignature(document, page, certificate, "CompositeSignature");
+signature.Settings.SignatureAlgorithm = PdfSignatureAlgorithm.MLDsa44Ed25519Sha512;
+
+```
+
+---
+
+## Validate an ML-DSA-65 signature
+
+`IsQuantumResistant` is `true` when the signature uses a post-quantum algorithm. `SignatureAlgorithmInfo` describes the algorithm, its digest, and its NIST security category.
+
+```csharp
+PdfLoadedDocument document = new PdfLoadedDocument(documentStream);
+
+PdfLoadedSignatureField signatureField = (PdfLoadedSignatureField)document.Form.Fields[0];
+
+PdfSignatureValidationResult result = signatureField.ValidateSignature(
+    new PdfSignatureValidationOptions
+    {
+        ValidateRevocationStatus = false // set to true to also check revocation status
+    });
+
+Console.WriteLine($"Is Signature Valid: {result.IsSignatureValid}");
+Console.WriteLine($"Is Quantum Resistant: {result.IsQuantumResistant}");
+
+PdfSignatureAlgorithmInfo info = result.SignatureAlgorithmInfo;
+
+Console.WriteLine($"Algorithm: {info.Algorithm}");
+Console.WriteLine($"Family: {info.Family}");
+Console.WriteLine($"Name: {info.Name}");
+Console.WriteLine($"OID: {info.Oid}");
+Console.WriteLine($"Digest: {info.DigestAlgorithm}");
+Console.WriteLine($"Digest OID: {info.DigestAlgorithmOid}");
+Console.WriteLine($"NIST Category: {info.NistSecurityCategory}");
+Console.WriteLine($"Is Supported: {info.IsSupported}");
+
+if (result.TimeStampInformation?.SignatureAlgorithmInfo != null)
+{
+    PdfSignatureAlgorithmInfo tsaInfo = result.TimeStampInformation.SignatureAlgorithmInfo;
+
+    Console.WriteLine($"TSA Algorithm: {tsaInfo.Name}");
+    Console.WriteLine($"TSA Family: {tsaInfo.Family}");
+}
+```
+
+---
+
+## Validate a composite ML-DSA-44 and Ed25519 signature
+
+For a composite signature, `SignatureAlgorithmInfo.Components` lists one entry for each algorithm in the signature. Check `IsValid` on each component as well as on the overall result.
+
+```csharp
+using PdfLoadedDocument document = new PdfLoadedDocument(documentStream);
+
+PdfLoadedSignatureField signatureField = (PdfLoadedSignatureField)document.Form.Fields[0];
+
+PdfSignatureValidationResult result = signatureField.ValidateSignature(
+    new PdfSignatureValidationOptions
+    {
+        ValidateRevocationStatus = false
+    });
+
+Console.WriteLine($"Is Signature Valid: {result.IsSignatureValid}");
+Console.WriteLine($"Is Quantum Resistant: {result.IsQuantumResistant}");
+
+PdfSignatureAlgorithmInfo info = result.SignatureAlgorithmInfo;
+
+Console.WriteLine($"Algorithm: {info.Algorithm}");
+Console.WriteLine($"Family: {info.Family}");
+Console.WriteLine($"Name: {info.Name}");
+Console.WriteLine($"OID: {info.Oid}");
+
+foreach (PdfSignatureComponentResult component in info.Components)
+{
+    Console.WriteLine(
+        $"Component: {component.Name}, " +
+        $"Family: {component.Family}, " +
+        $"PQC: {component.IsQuantumResistant}, " +
+        $"Supported: {component.IsSupported}, " +
+        $"Valid: {component.IsValid}");
+}
+```
+
+---
 
 ## Key APIs
 
@@ -496,6 +676,21 @@ signature.AddExternalSigner(externalSignature, certificates, null);
 | `PdfSignatureValidationResult.LtvVerificationInfo` | LTV details including `IsLtvEnabled` |
 | `PdfCertificate(Stream, string)` | Loads a certificate from a PFX/PKCS#12 stream with password |
 | `PdfCertificate(X509Certificate2)` | Wraps a Windows `X509Certificate2` for use with Syncfusion |
+| `PdfSignatureField.LockOptions` | Lock policy applied when the field is signed |
+| `PdfSignatureLockOptions(action, fieldNames, certificationFlags)` | Creates the lock policy using `PdfSignatureLockAction.Include`, `Exclude`, or `All` |
+| `PdfCertificateValidator.Validate(certificate, options)` | Validates a certificate chain and revocation data without a PDF |
+| `PdfCertificateValidationOptions.AllowOnlineRevocationCheck` | Set to `false` to skip online OCSP and CRL requests |
+| `PdfTrustedListProvider.Load(directory)` | Loads local EU trusted list files for offline validation |
+| `PdfCertificate.FromPem(string, string)` | Loads a certificate chain and private key from PEM text, including ML-DSA keys |
+| `PdfCertificate.FromPkcs8(byte[], string, List<byte[]>)` | Loads a PKCS#8 DER private key with DER certificates, including composite keys |
+| `PdfSignatureSettings.SignatureAlgorithm` | Signature algorithm — `PdfSignatureAlgorithm.MLDsa65` or `PdfSignatureAlgorithm.MLDsa44Ed25519Sha512` |
+| `PdfSignature.TimeStampReserve` | Bytes reserved in the signature for the timestamp token |
+| `PdfSignatureValidationOptions.ValidateRevocationStatus` | Turns revocation checks on or off during validation |
+| `PdfSignatureValidationResult.IsQuantumResistant` | `true` when the signature uses a post-quantum algorithm |
+| `PdfSignatureValidationResult.SignatureAlgorithmInfo` | `PdfSignatureAlgorithmInfo` with `Algorithm`, `Family`, `Name`, `Oid`, `DigestAlgorithm`, `DigestAlgorithmOid`, `NistSecurityCategory`, `IsSupported`, and `Components` |
+| `PdfSignatureAlgorithmInfo.Components` | List of `PdfSignatureComponentResult` for each algorithm in a composite signature |
+| `PdfSignatureComponentResult` | Component `Name`, `Family`, `IsQuantumResistant`, `IsSupported`, and `IsValid` |
+| `PdfSignatureValidationResult.TimeStampInformation` | Timestamp details, including its own `SignatureAlgorithmInfo` |
 
 ---
 
@@ -504,5 +699,7 @@ signature.AddExternalSigner(externalSignature, certificates, null);
 - Always call `loadedDocument.Save()` **after** configuring the signature (see [document-structure.md](document-structure.md)).
 - Replace `cert.pfx` and passwords with secure key storage in production.
 - For CAdES/TSA/PAdES advanced scenarios, use `ComputeHash` event with an external CMS signer.
+- Keep PEM and PKCS#8 private key files out of source control. Load them from a secure location.
+- ML-DSA and composite signatures need certificates and keys that use these algorithms. A standard RSA certificate does not work with `PdfSignatureAlgorithm.MLDsa65`.
 
 ---

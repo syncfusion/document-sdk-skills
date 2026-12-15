@@ -47,6 +47,44 @@ document.Close();
 
 ---
 
+## Convert MHTML to Word
+
+### Minimal Code
+
+#### Common for Cross-Platform and Windows-Specific
+```csharp
+FileStream fileStreamPath = new FileStream("Input.mhtml", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+//Opens an existing MHTML document from file system through constructor of WordDocument class
+using (WordDocument document = new WordDocument(fileStreamPath, FormatType.Mhtml))
+{
+    //Saves the Word document to MemoryStream
+    MemoryStream stream = new MemoryStream();
+    document.Save(stream, FormatType.Docx);
+    //Closes the Word document
+    document.Close();
+}
+```
+
+## Convert Word to MHTML
+
+### Minimal Code
+
+#### Common for Cross-Platform and Windows-Specific
+```csharp
+FileStream fileStreamPath = new FileStream("Template.docx", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+//Opens an existing document from file system through constructor of WordDocument class
+using (WordDocument document = new WordDocument(fileStreamPath, FormatType.Docx))
+{
+    //Saves the Word document to MemoryStream
+    MemoryStream stream = new MemoryStream();
+    document.Save(stream, FormatType.Mhtml);
+    //Closes the Word document
+    document.Close();
+}
+```
+
+---
+
 ## XHTML Validation
 
 ### Validation Types
@@ -282,12 +320,14 @@ using (FileStream docStream = new FileStream("Input.docx", FileMode.Open, FileAc
 | `InsertXHTML()` | Method | Insert HTML at specific paragraph/item |
 | `AppendHTML()` | Method | Append HTML to paragraph |
 | `FormatType.Html` | Enum | Specify HTML format for conversion |
+| `FormatType.Mhtml` | Enum | Specify MHTML format for conversion |
 
 ---
 
 ## Placeholders
 
 - `"Input.html"` → Replace with `"{html-file-path}"`
+- `"Input.mhtml"` → Replace with `"{mhtml-file-path}"`
 - `"Template.docx"` → Replace with `"{docx-file-path}"`
 - `"Output.docx"` → Replace with `"{output-docx-path}"`
 - `"Output.html"` → Replace with `"{output-html-path}"`

@@ -103,7 +103,7 @@ For detailed platform-specific setup instructions, see:
 
 ### Content Addition
 ✅ Draw text with multiple fonts and sizes  
-✅ Add images (JPEG, PNG) with sizing/positioning  
+✅ Add images (JPEG, PNG, BMP, GIF, ICO, TIFF, WMF) with sizing/positioning  
 ✅ Draw shapes (rectangles, circles, lines, paths)  
 ✅ Create tables and lists (including custom image markers and advanced table layouts)  
 ✅ Apply colors, styling, and effects
@@ -154,6 +154,7 @@ For detailed platform-specific setup instructions, see:
    - Page settings (size, orientation, margins, rotation)
    - Document properties (metadata)
    - Incremental updates
+   - Linearization (Fast Web View)
    - Flattening annotations and forms
    - Opening and saving documents (Base64, Uint8Array, password, download, byte array)
 
@@ -180,7 +181,8 @@ For detailed platform-specific setup instructions, see:
    - Graphics state management
 
 6. **[images.md](references/images.md)** (~200 lines)
-   - Adding JPEG and PNG images
+   - Adding JPEG, PNG, BMP, GIF, ICO, TIFF, and WMF images
+   - Drawing multi-frame TIFF images with PdfTiffImage
    - Image positioning and sizing
    - Working with PdfBitmap class
 
@@ -190,6 +192,7 @@ For detailed platform-specific setup instructions, see:
    - Complex paths and transformations
 
 8. **[barcodes.md](references/barcodes.md)** (~250 lines)
+   - 1D barcodes (`PdfCode39Barcode`, `PdfCode128Barcode`, `PdfEan13Barcode`, `PdfUpcABarcode`, etc.)
    - 2D barcodes (`PdfQRBarcode`, `PdfDataMatrixBarcode`, `Pdf417Barcode`)
    - QR Code with centered logo (`PdfQRBarcodeLogo`)
    - Module dimensions (`xDimension`), custom colors, and quiet zones
@@ -244,7 +247,16 @@ For detailed platform-specific setup instructions, see:
 16. **[hyperlinks.md](references/hyperlinks.md)** (~150 lines)
     - Web and document hyperlinks
     - Link annotations
-    - Navigation actions
+    - PDF actions (see actions.md)
+
+16a. **[actions.md](references/actions.md)** (~230 lines)
+    - All 16 PDF action types
+    - Events on documents, pages, form fields, annotations, and bookmarks
+    - Reading, replacing, and chaining actions
+
+16b. **[attachments.md](references/attachments.md)** (~140 lines)
+    - Add, read, extract, and remove file attachments
+    - Open an attachment from a button with a JavaScript action
 
 17. **[digital-signatures.md](references/digital-signatures.md)** (~350 lines)
     - Certificate-based signing and external signing
@@ -254,6 +266,7 @@ For detailed platform-specific setup instructions, see:
 
 18. **[encryption.md](references/encryption.md)** (~300 lines)
     - Document encryption with RC4 (40/128-bit) and AES (128/256-bit Rev 5/6)
+    - Encryption options (all content, all except metadata, attachments only)
     - User and owner password protection
     - Document permissions and bitwise permission validation
     - Password detection, password type identification, and decryption
@@ -557,7 +570,7 @@ npm install @syncfusion/ej2-pdf-data-extract --save
 - Check text color has sufficient contrast
 
 ### Images Not Appearing
-- Verify image format (JPEG/PNG supported)
+- Verify image format (JPEG, PNG, BMP, GIF, ICO, TIFF, WMF supported)
 - Check image file exists and is readable
 - Ensure image dimensions fit within page bounds
 

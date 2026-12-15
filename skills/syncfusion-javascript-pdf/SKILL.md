@@ -115,6 +115,7 @@ Use this reference for:
 - Configuring page settings (size, orientation, margins, rotation)
 - Setting document properties (title, author, subject, keywords, creation/modification dates)
 - Enabling incremental updates
+- Saving linearized PDFs (Fast Web View) with `fileStructure.linearization`
 - Flattening annotations and form fields
 - Opening (Base64/`Uint8Array`/password) and saving (download or `Uint8Array`) documents
 
@@ -150,8 +151,9 @@ Use this reference when adding text:
 📄 **Read:** [references/images.md](references/images.md)
 
 Use this reference for image operations:
-- Adding JPEG and PNG images
-- Using `PdfBitmap` class
+- Adding JPEG, PNG, BMP, GIF, ICO, TIFF, and WMF images
+- Using `PdfBitmap` and `PdfTiffImage` (multi-frame TIFF) classes
+- Reading image dimensions (`width`, `height`, `physicalDimension`)
 - Image positioning and sizing
 - Inserting images into existing documents
 - Base64 and Uint8Array image formats
@@ -168,7 +170,8 @@ Use this reference for drawing shapes:
 
 📄 **Read:** [references/barcodes.md](references/barcodes.md)
 
-Use this reference for 2D barcode drawing:
+Use this reference for 1D and 2D barcode drawing:
+- 1D barcodes (`PdfCode39Barcode`, `PdfCode128Barcode`, `PdfEan13Barcode`, `PdfUpcABarcode`, and other linear symbologies) and `PdfBarcodeTextLocation`
 - 2D barcodes (`PdfQRBarcode`, `PdfDataMatrixBarcode`, `Pdf417Barcode`)
 - Error correction levels and QR Code with logo (`PdfQRBarcodeLogo`)
 - Module dimension (`xDimension`), colors (`foreColor`, `backColor`), and quiet zones
@@ -247,7 +250,24 @@ Use this reference for linking:
 - Adding web hyperlinks
 - Document internal navigation links
 - Link annotations and appearance
-- Navigation actions
+
+### Actions
+
+📄 **Read:** [references/actions.md](references/actions.md)
+
+Use this reference for actions:
+- All 16 action types (JavaScript, GoTo, Remote/Embedded GoTo, GoTo DPart, GoTo 3D view, Named, URI, Launch, Submit/Reset/Import form, Sound, Rich-media execute, Set OCG state, Hide)
+- Events on documents, pages, form fields, annotations, and bookmarks
+- Reading, replacing, and chaining actions
+
+### File Attachments
+
+📄 **Read:** [references/attachments.md](references/attachments.md)
+
+Use this reference for embedded files:
+- Adding attachments to new and existing documents
+- Reading, extracting, and removing attachments
+- Opening an attachment from a button with a JavaScript action
 
 ### Document Operations
 
@@ -317,6 +337,7 @@ Use this reference for digital signatures:
 
 Use this reference for encryption and document security:
 - Document encryption with RC4 (40-bit, 128-bit) and AES (128-bit, 256-bit Rev 5 and Rev 6)
+- Encryption options (encrypt all content, all except metadata, or attachments only)
 - User passwords (opening) and owner passwords (permissions)
 - Document permission restrictions (`PdfPermissionFlag`) and bitwise permission checking
 - Decrypting secured documents and changing passwords
@@ -469,7 +490,7 @@ For complete API details, refer to the specific reference files.
 ## Troubleshooting Tips
 
 - **Missing fonts**: Ensure font is embedded before use with `document.embedFont()`
-- **Image not displaying**: Verify image format (JPEG/PNG) and data (base64/Uint8Array)
+- **Image not displaying**: Verify image format (JPEG, PNG, BMP, GIF, ICO, TIFF, WMF) and data (base64/Uint8Array)
 - **Large files**: Use incremental updates or split operations
 - **Memory issues**: Call `document.destroy()` after saving
 - **Extract features not working**: Install `@syncfusion/ej2-pdf-data-extract` package

@@ -8,6 +8,7 @@
    - [Basic Image Drawing](#basic-image-drawing)
    - [Image with Dimensions](#image-with-dimensions)
 - [Working with Existing Documents](#working-with-existing-documents)
+- [Drawing Multi-Frame TIFF Images](#drawing-multi-frame-tiff-images)
 - [Image Formats](#image-formats)
    - [Loading from Base64](#loading-from-base64)
    - [Loading from Uint8Array](#loading-from-uint8array)
@@ -20,13 +21,21 @@
 
 ## Overview
 
-The Syncfusion JavaScript PDF library provides comprehensive support for adding and manipulating images in PDF documents. The library supports JPEG and PNG image formats through the `PdfImage` and `PdfBitmap` classes, with capabilities for positioning, scaling, rotation, transparency, and clipping.
+The Syncfusion JavaScript PDF library provides comprehensive support for adding and manipulating images in PDF documents. The library supports JPEG, PNG, BMP, GIF, ICO, TIFF, and WMF image formats through the abstract `PdfImage` base class, the `PdfBitmap` class (loads images from a Base64 string or `Uint8Array`), and the `PdfTiffImage` class (multi-frame TIFF), with capabilities for positioning, scaling, rotation, transparency, and clipping.
 
 ## Supported Image Formats
 
-The library supports:
-- **JPEG** - Lossy compression format, ideal for photographs
-- **PNG** - Lossless compression with transparency support
+The following table lists the image formats supported by `PdfBitmap` and `PdfTiffImage`:
+
+| Format | Class | Input Type | Notes |
+|---|---|---|---|
+| JPEG | `PdfBitmap` | Base64 string or `Uint8Array` | Supports EXIF orientation (values 1–8). |
+| PNG | `PdfBitmap` | Base64 string or `Uint8Array` | Preserves transparency and indexed color palettes. |
+| BMP | `PdfBitmap` | Base64 string or `Uint8Array` | Supports uncompressed BMP images. |
+| GIF | `PdfBitmap` | Base64 string or `Uint8Array` | Preserves transparency; loads the first frame. |
+| ICO | `PdfBitmap` | Base64 string or `Uint8Array` | Supports standard and PNG-backed icon entries. |
+| TIFF | `PdfBitmap`, `PdfTiffImage` | Base64 string or `Uint8Array` | Supports single-frame and multi-frame TIFF images. |
+| WMF | `PdfBitmap` | Base64 string or `Uint8Array` | Drawn as vector graphics when passed to `PdfGraphics.drawImage`. |
 
 ## Adding Images to PDF Documents
 
@@ -55,7 +64,7 @@ document.destroy();
 
 ### Image with Dimensions
 
-Specify width and height when drawing:
+To draw at a specific size, use `PdfGraphics.drawImage` with a rectangle (`{ x, y, width, height }`). Passing a point (`{ x, y }`) or calling `image.draw(graphics, location)` draws the image at its original dimensions:
 
 ```typescript
 import { PdfDocument, PdfPage, PdfImage, PdfGraphics, PdfBitmap } from '@syncfusion/ej2-pdf';
@@ -330,17 +339,49 @@ JPEG images maintain their compression settings:
 
 7. **Transparency Stacking**: Multiple transparent images may produce unexpected visual results when overlapping
 
+## Drawing Multi-Frame TIFF Images
+
+Use `PdfTiffImage` to inspect the number of frames in a TIFF image and switch between frames before drawing. You can also load a specific zero-based frame directly with `new PdfBitmap(tiffData, frameIndex)`.
+
+```typescript
+import { PdfDocument, PdfTiffImage } from '@syncfusion/ej2-pdf';
+
+// Create a new PDF document
+let document: PdfDocument = new PdfDocument();
+// Load a multi-frame TIFF image from Uint8Array or Base64 string
+let tiffImage: PdfTiffImage = new PdfTiffImage(tiffBytes);
+// Get the total number of frames
+let totalFrames: number = tiffImage.frameCount;
+// Draw each frame on its own page
+for (let i: number = 0; i < totalFrames; i++) {
+    tiffImage.activeFrameIndex = i;
+    document.addPage().graphics.drawImage(
+        tiffImage,
+        { x: 10, y: 10, width: 200, height: 200 }
+    );
+}
+// Save the document
+document.save('Output.pdf');
+// Close the document
+document.destroy();
+```
+
+---
+
 ## Image Properties
 
 ### Getting Image Dimensions
 
+`PdfImage` provides the `width`, `height`, and read-only `physicalDimension` properties, so you can read an image's dimensions before drawing it. `physicalDimension` returns a `Size` object.
+
 ```typescript
-import { PdfBitmap } from '@syncfusion/ej2-pdf';
+import { PdfBitmap, Size } from '@syncfusion/ej2-pdf';
 
 let image: PdfBitmap = new PdfBitmap(imageData);
 // Properties are available after creation
 let width: number = image.width;
 let height: number = image.height;
+let dimension: Size = image.physicalDimension;
 ```
 
 ## Related References

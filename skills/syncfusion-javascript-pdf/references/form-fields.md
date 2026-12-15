@@ -194,6 +194,22 @@ document.save('Output.pdf');
 document.destroy();
 ```
 
+Button with custom appearance: draw an image onto the `graphics` of the field's normal appearance template.
+
+```typescript
+import {PdfDocument, PdfPage, PdfButtonField, PdfBitmap} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument();
+let page: PdfPage = document.addPage();
+let field: PdfButtonField = new PdfButtonField(page, 'Submit', { x: 50, y: 50, width: 120, height: 40 });
+// imageData: Uint8Array or base64 string
+let image: PdfBitmap = new PdfBitmap(imageData);
+field.appearance.normal.graphics.drawImage(image, { x: 0, y: 0, width: 120, height: 40 });
+document.form.add(field);
+document.save('output.pdf');
+document.destroy();
+```
+
 ### Date Field
 
 *Source: UG "Adding the date field".* A date field is a `PdfTextBoxField` with Acrobat JavaScript actions (`AFDate_*` run in the PDF reader, not in the library). Action keys: `format`, `keyPressed`, `validate`.
@@ -239,6 +255,51 @@ document.destroy();
 - `valueFormat`: `TabDelimited`, `XML`, or `CustomScript` (with `customCalculationScript`). Also `includeFieldNames`, `caption`; read the payload with `field.text` and referenced names with `field.fields`.
 - Referenced values: text box `text`; combo/list box `selectedValue`; radio button selected item value; check box `exportValue` when checked, else `Off`; button `text`. Unknown names or other field types contribute an empty value.
 - Note the option name is spelled `xDimention` in this API.
+- Supported scenarios: choose the PDF417 (default), QR Code, or Data Matrix symbology; encode one or more referenced fields with `fields`; combine their values as tab-delimited text, XML (XFDF), or a custom calculation script with `valueFormat`; customize the module size, error correction level, and caption.
+
+#### Updating an Existing Barcode Field
+
+Change the symbology, caption, referenced field names, and value format of a loaded `PdfBarcodeField`:
+
+```typescript
+import {PdfDocument, PdfBarcodeField, PdfBarcodeSymbology, PdfBarcodeValueFormat, PdfQRErrorCorrectionLevel} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument(data);
+let field: PdfBarcodeField = document.form.fieldAt(0) as PdfBarcodeField;
+// Change the barcode symbology and appearance
+field.barcodeOptions = {
+  symbology: PdfBarcodeSymbology.QR,
+  xDimention: 4,
+  errorCorrectionLevel: PdfQRErrorCorrectionLevel.High
+};
+field.caption = 'Employee';
+// Names of the fields that supply the barcode value
+field.fields = ['EmployeeId', 'Department'];
+// Include the field names in the tab-delimited payload
+field.includeFieldNames = true;
+field.valueFormat = PdfBarcodeValueFormat.TabDelimited;
+document.save('output.pdf');
+document.destroy();
+```
+
+Read the current payload and referenced names, and build the payload with a custom calculation script:
+
+```typescript
+import {PdfDocument, PdfBarcodeField, PdfBarcodeValueFormat} from '@syncfusion/ej2-pdf';
+
+let document: PdfDocument = new PdfDocument(data);
+let field: PdfBarcodeField = document.form.fieldAt(0) as PdfBarcodeField;
+// Read the current payload and the referenced field names
+let payload: string = field.text;
+let names: string[] = field.fields;
+// Use a custom calculation script to build the payload
+field.valueFormat = PdfBarcodeValueFormat.CustomScript;
+field.customCalculationScript = "event.value = this.getField('EmployeeId').value;";
+document.save('output.pdf');
+document.destroy();
+```
+
+> **Note:** Updating `fields`, `valueFormat`, `includeFieldNames`, `customCalculationScript`, or `caption` regenerates the barcode calculation script of the field. Referenced field names that do not exist in the form, or field types other than those listed above, contribute an empty value.
 
 ## Filling Forms
 
