@@ -1,6 +1,6 @@
 ---
 name: syncfusion-javascript-excel
-description: Create, open, edit, and save Excel (.xlsx) workbooks programmatically with Syncfusion `@syncfusion/ej2-xlsx` in JavaScript and TypeScript, for Node.js and browser hosts. Supports two modes — generate TypeScript/JavaScript code for the user's project (default), or execute a temporary Node.js script that produces a workbook file. Use for Excel/xlsx/workbook file processing, cells, formulas, styles, tables, charts, images, validation, conditional formatting, protection, and page setup. Not for the EJ2 Spreadsheet or Grid UI components.
+description: Create, open, edit, and save Excel (.xlsx) workbooks programmatically with Syncfusion `@syncfusion/ej2-xlsx` in JavaScript and TypeScript, for Node.js and browser hosts. Supports two modes — generate TypeScript/JavaScript code for the user's project (default), or execute a temporary Node.js script that produces a workbook file. Use for Excel/xlsx/workbook file processing, cells, formulas, styles, tables, charts, pivot tables, sparklines, images, validation, conditional formatting, protection, password-to-open encryption, CSV export, document properties, and page setup. Not for the EJ2 Spreadsheet or Grid UI components.
 metadata:
   author: Syncfusion Inc
   version: "34.1.29"
@@ -50,6 +50,9 @@ Use only when the user explicitly asks to run something or to receive a finished
 | "Open a workbook and update B2" (code) | 1 | Snippet using `Workbook.open` / `save` |
 | "Add formulas, validation, and conditional formatting" | 1 | Snippet |
 | "Return XLSX bytes so the browser can download it" | 1 | `save()` bytes + `Blob` download snippet |
+| "Add a pivot table / sparklines to this sheet" | 1 | Snippet from pivot-tables / sparklines references |
+| "Save the workbook with a password to open" | 1 | `passwordToOpen` snippet |
+| "Export the sheet to CSV" | 1 | `sheet.save()` / `wb.save({ format: 'csv' })` snippet |
 | "Create output/sales-report.xlsx with a chart" | 2 | File created at the path |
 | "Update the uploaded `in.xlsx` and save a new copy" | 2 | New file; input untouched |
 | "Generate a workbook with several sheets, formulas, and a chart" | 2 | File created |
@@ -75,7 +78,7 @@ Use only when the user explicitly asks to run something or to receive a finished
 📄 **Read:** [references/workbook-and-sheets.md](references/workbook-and-sheets.md)
 - `sheet(name|index)`, `activeSheet`, add/remove/move sheets
 - Visibility, grid lines, zoom, column width / row height
-- Named ranges (`names`), document properties, `date1904`
+- Named ranges (`names`), `date1904`, document properties summary (details in the document-properties reference)
 - Workbook protect / unprotect
 
 ### Cells, values, and addresses
@@ -114,6 +117,31 @@ Use only when the user explicitly asks to run something or to receive a finished
 - Legend, title, series
 - Do not use `@syncfusion/ej2-xlsx/internal/charts` in app samples
 
+### Pivot tables
+📄 **Read:** [references/pivot-tables.md](references/pivot-tables.md)
+- `workbook.pivotCaches.add(range)` + `worksheet.pivotTables.add(cache, { location })`
+- Row/column/filter fields, data fields, layout, styles; open and edit existing pivots
+- Definitions only: Excel builds the report body on open
+
+### Sparklines
+📄 **Read:** [references/sparklines.md](references/sparklines.md)
+- `worksheet.sparklineGroups.add()`, `group.sparklines.add(dataRange, referenceRange)`
+- Line / column / win-loss, point highlights, colors, axis options
+
+### Encryption and decryption (file password)
+📄 **Read:** [references/encryption.md](references/encryption.md)
+- `workbook.passwordToOpen`, `Workbook.open(data, password)`
+- `InvalidPasswordError`, `UnsupportedEncryptionError`; not the same as `protect`
+
+### CSV export
+📄 **Read:** [references/csv-export.md](references/csv-export.md)
+- `sheet.save()` / `wb.save({ format: 'csv' })` / `.csv` path; delimiter option
+- Export only (no CSV import); active sheet for workbook-level save
+
+### Document properties
+📄 **Read:** [references/document-properties.md](references/document-properties.md)
+- `builtInDocumentProperties`, `author`, `customDocumentProperties`
+
 ### Images, shapes, and text boxes
 📄 **Read:** [references/images-shapes-textboxes.md](references/images-shapes-textboxes.md)
 - `addImage` / `addShape` / `addTextBox`
@@ -150,7 +178,7 @@ Use only when the user explicitly asks to run something or to receive a finished
 📄 **Read:** [references/capability-boundaries.md](references/capability-boundaries.md)
 - What the library does **not** do
 - OOXML preservation and security limits
-- Workbook protect ≠ file encryption
+- Workbook protect ≠ file encryption (`passwordToOpen`)
 - Feature support matrix
 - Verified findings from invoice testing (style + number format, fit-to-page, text boxes)
 
@@ -200,7 +228,7 @@ main().catch((err) => { console.error(err); process.exitCode = 1; });
 7. **Indexing:** `sheet(i)` is **0-based**; `cell(row, col)` is **1-based**; A1 strings always work.
 8. Prefer `sheet(0)` or `wb.activeSheet` over non-public helpers in teaching samples.
 9. `getCell` is deprecated — use **`cell`**.
-10. Workbook/sheet **protect** is OOXML protection, **not** AES file encryption / password-to-open.
+10. Workbook/sheet **protect** is OOXML protection, **not** AES file encryption / password-to-open. File encryption is `workbook.passwordToOpen` and `Workbook.open(data, password)`.
 11. `cell.style = {...}` and `cell.numberFormat = '...'` overwrite each other; put `numFmtId` inside the style object (see `references/styles-number-formats.md`).
 12. `isFitToPage` does not write the `fitToPage` flag; report fit-to-one-page as a limitation (see `references/page-setup.md`).
 
@@ -210,10 +238,10 @@ main().catch((err) => { console.error(err); process.exitCode = 1; });
 - Validate/sanitize user-supplied paths (the template keeps them inside the working directory and requires `.xlsx`).
 - Do not log cell values unless the request requires it.
 - Formulas are stored, not calculated: never claim recalculation; report cached values only if present.
-- Protection (`protect`) is not password-to-open encryption.
+- Protection (`protect`) is not password-to-open encryption; use `passwordToOpen` for that, and never hard-code or log passwords.
 - Claim OOXML preservation only as described in [references/capability-boundaries.md](references/capability-boundaries.md).
 - Never use openpyxl, pandas, ExcelJS, SheetJS, or any other workbook library when this skill is selected.
-- Features not exposed by this library (CSV, JSON, PDF conversion, pivot tables, sparklines, find/replace, encryption, etc.) are not assumed here — check the matrix in capability-boundaries before offering them.
+- Features not exposed by this library (CSV import, JSON, PDF conversion, pivot charts, slicers, find/replace, etc.) are not assumed here — check the matrix in capability-boundaries before offering them. Pivot tables (definitions only), sparklines, file encryption, CSV export, and document properties are supported; see their references.
 
 ## Common patterns
 
@@ -257,6 +285,9 @@ Typical named imports from `@syncfusion/ej2-xlsx`:
 | Cells | `Cell`, `CellValue`, `isCellError` |
 | Styles | `CellStyle`, `BorderStyle`, `Font` |
 | Charts | `ChartType`, `LegendPosition`, `Chart` |
+| Pivot tables | `PivotTable`, `PivotCache`, `PivotFunction`, `PivotLayout`, `PivotBuiltInStyle` (types) |
+| Sparklines | `SparklineGroup`, `SparklineType` (types) |
+| Encryption / CSV | `InvalidPasswordError`, `UnsupportedEncryptionError`, `WorkbookSaveOptions`, `InvalidCsvExportError` |
 | Tables | `Table`, `Tables` |
 | CF / DV | `ConditionalFormats`, `DataValidations`, … |
 | Protection | `SheetProtectionOptions`, `WorkbookProtectionOptions` |

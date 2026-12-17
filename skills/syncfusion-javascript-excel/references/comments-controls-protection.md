@@ -126,7 +126,7 @@ sheet.freeze.unfreeze();
 
 ## Gotchas
 
-- Sheet protect password is not file encryption.
+- Sheet protect password is not file encryption (use `workbook.passwordToOpen`).
 - `allows*` defaults matter — omit only when defaults match your intent.
 - Classic note vs threaded comment are different features; do not mix on the same UX assumption without checking both.
 - Form control method names are `addCheckBox`, `addComboBox`, … on `Worksheet` — use TSDoc for full parameter lists.
@@ -138,4 +138,4 @@ sheet.freeze.unfreeze();
 - **Passwords:** `sheet.protect(password?, options)` and `wb.protect(password?, { lockStructure: true })` accept an optional password. Read it from configuration or an environment variable; never hard-code one. Without a password, protection is still written but anyone can remove it.
 - **Notes:** `cell.addComment({ text, author })` creates classic legacy notes, not threaded comments.
 - **Dropdown form control:** `sheet.addComboBox(row, col, w, h, name, listFillRange, linkedCell, selectedIndex)` creates a real form-control dropdown; its list range may be on another sheet (`"'Product Data'!$F$2:$F$4"`). It is separate from data validation lists; do not substitute one for the other.
-- Workbook structure protection (`lockStructure`), sheet protection and password-to-open encryption are three different things; only the first two exist in this library.
+- Workbook structure protection (`lockStructure`), sheet protection and password-to-open encryption are three different things. Encryption is `workbook.passwordToOpen` (see [encryption.md](encryption.md)).

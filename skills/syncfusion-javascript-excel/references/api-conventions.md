@@ -72,7 +72,7 @@ for (const x of sheet.X) { /* … */ }
 sheet.removeX(item); // or collection remove
 ```
 
-Examples: `tables`, `hyperlinks`, `conditionalFormats`, `dataValidations`, `comments`, charts via `addChart`/`removeChart`, images/shapes/text boxes.
+Examples: `tables`, `hyperlinks`, `conditionalFormats`, `dataValidations`, `comments`, `pivotTables` (and `workbook.pivotCaches`), `sparklineGroups`, charts via `addChart`/`removeChart`, images/shapes/text boxes.
 
 ## Errors
 
@@ -82,6 +82,7 @@ Public error types (subset) include:
 - `InvalidCommentError`
 - `InvalidProtectionError`
 - `InvalidThreadedCommentError`
+- `InvalidCsvExportError`, `InvalidPivotTableError`, `InvalidPasswordError`, `UnsupportedEncryptionError`
 - Plus cell/formula/value errors used by `Cell` setters
 
 Catch these when validating user input; do not swallow package integrity errors silently.

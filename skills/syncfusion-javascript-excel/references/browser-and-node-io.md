@@ -17,6 +17,10 @@ Single source of truth for how workbooks enter and leave `@syncfusion/ej2-xlsx`.
 | `await wb.save(filePath)` → `void` | Yes | No |
 | `Workbook.open(Uint8Array \| ArrayBuffer)` | Yes | Yes |
 | `await Workbook.open(filePath)` | Yes | No |
+| `await sheet.save()` / `wb.save({ format: 'csv' })` → CSV `Uint8Array` | Yes | Yes |
+| `await sheet.save('x.csv')` / `wb.save('x.csv')` | Yes | No |
+
+`Workbook.open(data | path, password?)` accepts an optional open password for encrypted files; `wb.passwordToOpen` encrypts on save (see [encryption.md](encryption.md)). CSV: `await wb.save({ format: 'csv' })` / `await sheet.save()` return bytes in both hosts; `.csv` path saves are Node only (see [csv-export.md](csv-export.md)).
 
 Open and save are asynchronous — always `await`. Formulas are never evaluated and external links are never resolved on open.
 

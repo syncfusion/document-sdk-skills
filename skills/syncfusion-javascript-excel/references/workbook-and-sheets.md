@@ -116,8 +116,11 @@ wb.names.remove('LocalTotal', 0);
 wb.author = 'Report Service';
 
 const props = wb.builtInDocumentProperties;
-// title, subject, creator, and other built-ins via BuiltInDocumentProperties
+props.company = 'Contoso';
+wb.customDocumentProperties.add('ClientID', 'ACME-001');
 ```
+
+Full property list, custom properties, and behavior: [document-properties.md](document-properties.md).
 
 ## Date system (date1904)
 
@@ -158,7 +161,7 @@ wb.unprotect('secret');
 | `lockWindows` | Cannot move/resize workbook windows |
 | `lockRevision` | Shared-workbook revision lock (mostly preserve) |
 
-**Not** the same as password-to-open / encrypted package.
+**Not** the same as password-to-open / encrypted package; for that use `wb.passwordToOpen` ([encryption.md](encryption.md)).
 
 ## Fonts factory
 
@@ -174,5 +177,5 @@ font.name = 'Calibri';
 
 - Sheet **index 0-based**; cell row/col **1-based** — easy to mix up.
 - `removeSheet` does not renumber historical relationship identities unexpectedly for remaining content; still re-query sheets after mutation.
-- Workbook `protect` ≠ worksheet `protect` ≠ file encryption.
+- Workbook `protect` ≠ worksheet `protect` ≠ file encryption (`passwordToOpen`).
 - `date1904` changes how serial dates map to `Date` — keep consistent on round-trip.

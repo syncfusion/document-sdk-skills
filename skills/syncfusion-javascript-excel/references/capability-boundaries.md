@@ -20,10 +20,14 @@ What `@syncfusion/ej2-xlsx` does, what it deliberately does not do, and safety l
 
 - Create empty workbooks; open existing `.xlsx` packages
 - Read/write cell values, formulas (text), styles, number formats
-- Worksheets, names, document properties, freeze panes
+- Worksheets, names, built-in and custom document properties, freeze panes
 - Tables, hyperlinks, merges, page setup metadata
 - Charts, images, shapes, text boxes, form controls
 - Comments and threaded comments
+- Pivot table authoring and editing (definition only; see [pivot-tables.md](pivot-tables.md))
+- Sparklines (see [sparklines.md](sparklines.md))
+- Password-to-open file encryption and decryption (see [encryption.md](encryption.md))
+- CSV export of a worksheet (see [csv-export.md](csv-export.md))
 - Conditional formatting and data validation **records**
 - Sheet and workbook protection **flags**
 - Round-trip unknown parts the library does not model
@@ -34,14 +38,15 @@ What `@syncfusion/ej2-xlsx` does, what it deliberately does not do, and safety l
 |------------|----------|
 | Formula calculation | Never evaluates formulas |
 | External link resolution | Never fetches other workbooks/URLs for data |
-| Pivot cache computation | Not a pivot engine |
+| Pivot value computation / rendering | Pivot definitions are authored; Excel builds the report body on open (`refreshOnOpen`). No pivot charts, slicers, calculated fields, or grouping |
 | Runtime AutoFilter row hiding | Metadata only |
 | Runtime sort of grid values | Metadata only |
 | Conditional format painting | Stores rules; does not apply fills in-process |
 | Data validation enforcement | Stores rules; setters still accept values |
 | VBA / macros execution | Never execute VBA, ActiveX, OLE automation |
 | Spreadsheet UI | Not EJ2 Spreadsheet / Grid |
-| Password-to-open encryption | Protect ≠ encrypted package |
+| CSV import, JSON/PDF/image export | CSV **export** only (one sheet); no CSV import |
+| Legacy encryption schemes | Only OOXML (Agile / Standard) file encryption; legacy `.xls` and Extensible/RMS throw `UnsupportedEncryptionError` |
 | Invented OOXML | No fabricated elements/attrs/namespaces |
 
 ## Formula and link rules
@@ -76,9 +81,9 @@ Append new rows only. Existing indices must keep their meaning.
 |---------|---------|
 | `Worksheet.protect` | Sheet edit restrictions (`allows*`) |
 | `Workbook.protect` | Structure/windows/revision **locks** |
-| File open password / AES package encryption | **Not** provided by these APIs |
+| `Workbook.passwordToOpen` / `Workbook.open(data, password)` | Whole-file AES-256 **encryption**, password required to open (see [encryption.md](encryption.md)) |
 
-Do not tell users that `protect('pw')` encrypts the file on disk.
+Do not tell users that `protect('pw')` encrypts the file on disk; only `passwordToOpen` does.
 
 ## Filter and sort metadata
 
@@ -105,7 +110,7 @@ This skill is for **file processing**.
 
 ## Feature support matrix
 
-Status for `@syncfusion/ej2-xlsx` 35.2.12, checked against its public type declarations. "Unsupported" means no public API is exposed; do not generate code for it.
+Status for `@syncfusion/ej2-xlsx` 35.2.12, checked against its public type declarations; pivot tables, sparklines, file encryption, CSV export, and document properties rows were checked against the `release/36.1.1` branch source. "Unsupported" means no public API is exposed; do not generate code for it.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -129,15 +134,17 @@ Status for `@syncfusion/ej2-xlsx` 35.2.12, checked against its public type decla
 | Data validation, conditional formatting | Partially supported | Rules stored; not enforced/painted |
 | Freeze panes | Fully supported | `sheet.freeze` |
 | Sheet / workbook protection | Fully supported | OOXML flags only |
-| Password-to-open encryption | Unsupported | |
-| CSV / JSON import-export | Unsupported | Use plain JS to read/write cells |
+| Password-to-open encryption | Fully supported | `passwordToOpen`, `Workbook.open(data, password)`; AES-256 Agile. See [encryption.md](encryption.md) |
+| CSV export | Fully supported | One sheet to UTF-8 CSV via `save`; see [csv-export.md](csv-export.md) |
+| CSV import, JSON import/export | Unsupported | Use plain JS to read/write cells |
 | Template markers / mail merge | Unsupported | |
-| Pivot tables, pivot charts, slicers | Unsupported | |
-| Sparklines | Unsupported | |
+| Pivot tables | Partially supported | Author/open/edit definitions; values filled by Excel on open. See [pivot-tables.md](pivot-tables.md) |
+| Pivot charts, slicers | Unsupported | |
+| Sparklines | Fully supported | Line, column, win/loss groups; see [sparklines.md](sparklines.md) |
 | Find and replace | Unsupported | Iterate cells manually |
 | Sheet visibility | Fully supported | `sheet.visibility` |
 | Page setup, headers/footers, print areas | Fully supported | See [page-setup.md](page-setup.md) |
-| Workbook properties | Fully supported | `builtInDocumentProperties`, `author` |
+| Workbook properties | Fully supported | `builtInDocumentProperties`, `author`, `customDocumentProperties`; see [document-properties.md](document-properties.md) |
 | PDF / image / Markdown conversion | Unsupported | Different Syncfusion product |
 | VBA macros, custom XML, what-if | Unsupported | |
 | Unknown OOXML preservation | Partially supported | Design intent is round-trip preservation; not verified per part |
@@ -161,7 +168,7 @@ Status for `@syncfusion/ej2-xlsx` 35.2.12, checked against its public type decla
 - Teach `@syncfusion/ej2-xlsx/internal/charts` for apps
 - Dense-allocate the full Excel grid
 - Claim filter/sort/CF/DV run as live engines inside this library
-- Equate protect with encryption
+- Equate protect with encryption (use `passwordToOpen` for real encryption)
 - Generate VBA or enable macro execution paths
 
 ## Findings from invoice testing
@@ -174,7 +181,7 @@ Status for `@syncfusion/ej2-xlsx` 35.2.12, checked against its public type decla
 | Internal hyperlinks | Supported | `hyperlinks.add(ref, 'Sheet!A1', text, tip, 'workbook')`. |
 | Table totals row | Supported | Not calculated by the library. |
 | Dropdown form control | Supported | Distinct from data validation. |
-| Workbook / sheet password | Supported (optional) | Protection only; no password-to-open encryption. |
-| Formula results and cached values | Not supported | Formula cells are saved as `<f>` with no cached `<v>` value (verified); viewers that do not recalculate show blanks. |
+| Workbook / sheet password | Supported (optional) | Protection only; for password-to-open use `passwordToOpen` ([encryption.md](encryption.md)). |
+| Formula results and cached values | Opt-in | Formula cells are saved as `<f>` with no cached `<v>` unless you call `wb.calculateAllValues()` or `sheet.calculate()` first (ej2-calculate engine); after that `<f>A1*2</f><v>4</v>` is written (verified on `release/36.1.1`). Viewers that do not recalculate show blanks otherwise. |
 
 - External hyperlinks plus drawings on one sheet: supported in 35.2.12 (duplicate relationship id bug fixed; see `formulas-and-merged-hyperlinks.md`).

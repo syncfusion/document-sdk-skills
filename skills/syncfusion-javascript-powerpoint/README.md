@@ -10,7 +10,22 @@ syncfusion-javascript-powerpoint/
 ├── SKILL.md            (main skill entry point)
 └── references/         (detailed feature documentation)
     ├── getting-started.md
-    └── loading-and-saving.md
+    ├── loading-and-saving.md
+    ├── presentation.md
+    ├── slides.md
+    ├── master-and-layout-slides.md
+    ├── paragraphs.md
+    ├── shapes.md
+    ├── images.md
+    ├── tables.md
+    ├── charts.md
+    ├── notes.md
+    ├── sections.md
+    ├── headers-and-footers.md
+    ├── security.md
+    ├── find-and-replace.md
+    ├── lists.md
+    └── hyperlinks.md
 ```
 
 ---
@@ -52,6 +67,21 @@ npm install @syncfusion/ej2-pptx --save
 |---|---|
 | [references/getting-started.md](references/getting-started.md) | Installation, platform setup (React, TypeScript, JS, Angular, Vue, Node.js), basic creation workflow, key classes, and common gotchas |
 | [references/loading-and-saving.md](references/loading-and-saving.md) | Opening presentations from Uint8Array, file input, Node.js disk, and URLs; saving to file or bytes; open-modify-save round-trip workflow |
+| [references/presentation.md](references/presentation.md) | Built-in and custom document properties |
+| [references/slides.md](references/slides.md) | Add slides, predefined layouts, and remove slides |
+| [references/master-and-layout-slides.md](references/master-and-layout-slides.md) | Master access, background, and custom layout slides |
+| [references/paragraphs.md](references/paragraphs.md) | Paragraphs, text parts, and text formatting |
+| [references/shapes.md](references/shapes.md) | AutoShapes, iteration with `instanceof`, and removal |
+| [references/images.md](references/images.md) | Add, replace, and remove pictures (base64 image data) |
+| [references/tables.md](references/tables.md) | Create tables, rows and columns, and remove tables |
+| [references/charts.md](references/charts.md) | Classic charts with `OfficeChartType`, chart data, refresh, and formatting |
+| [references/notes.md](references/notes.md) | Speaker notes: create, format, lists, remove |
+| [references/sections.md](references/sections.md) | Create, move, clone, and remove sections |
+| [references/headers-and-footers.md](references/headers-and-footers.md) | Footer, date and time, slide number, notes header |
+| [references/security.md](references/security.md) | Encryption and write protection |
+| [references/find-and-replace.md](references/find-and-replace.md) | Find, replace, regex, and highlight |
+| [references/lists.md](references/lists.md) | Numbered, bulleted, picture, and multilevel lists |
+| [references/hyperlinks.md](references/hyperlinks.md) | Slide, web, e-mail, and file hyperlinks |
 
 ---
 

@@ -96,6 +96,15 @@ dotnet add package Syncfusion.XlsIORenderer.Net.Core  # For PDF conversion
 
 ---
 
+## Feature References
+
+All feature snippets live in `references/`. Notable security-related references:
+
+- **[references/security.md](references/security.md)** — password encryption, sheet/workbook protection
+- **[references/digital-signature.md](references/digital-signature.md)** — sign workbooks with a .pfx certificate, read/validate signatures, remove signatures (.xlsx only, not UWP)
+
+---
+
 ## Rules
 
 - Output files go in the `./output/` directory

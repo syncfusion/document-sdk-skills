@@ -85,7 +85,9 @@ Full routing, core rules, and feature map: **[SKILL.md](SKILL.md)** and **[refer
 - Fit-to-page printing is only partially supported; the `fitToPage` flag is not written
 - Text boxes have no wrap or border property
 - Prefer **`cell`**, not deprecated `getCell`
-- Workbook/sheet **protect** is OOXML protection, **not** AES password-to-open encryption
+- Workbook/sheet **protect** is OOXML protection, **not** AES password-to-open encryption; real file encryption is `workbook.passwordToOpen`
+- Pivot tables are authored as definitions (Excel builds the values on open); pivot charts and slicers are unsupported
+- CSV is export-only (one sheet) and is never encrypted
 - Never use openpyxl, pandas, ExcelJS, SheetJS, or other workbook libraries when this skill applies — use `@syncfusion/ej2-xlsx`
 - Never overwrite or delete the user's input workbook; write modifications to a separate output file
 - Do not log cell values unless requested; validate user-supplied output paths
@@ -105,6 +107,11 @@ Full routing, core rules, and feature map: **[SKILL.md](SKILL.md)** and **[refer
 | Rich text / shared strings | [references/rich-text-and-shared-strings.md](references/rich-text-and-shared-strings.md) |
 | Tables, filters, sort metadata | [references/tables-filters-sort.md](references/tables-filters-sort.md) |
 | Charts | [references/charts.md](references/charts.md) |
+| Pivot tables | [references/pivot-tables.md](references/pivot-tables.md) |
+| Sparklines | [references/sparklines.md](references/sparklines.md) |
+| Encryption and decryption (open password) | [references/encryption.md](references/encryption.md) |
+| CSV export | [references/csv-export.md](references/csv-export.md) |
+| Document properties (built-in and custom) | [references/document-properties.md](references/document-properties.md) |
 | Images, shapes, text boxes | [references/images-shapes-textboxes.md](references/images-shapes-textboxes.md) |
 | Data validation | [references/data-validation.md](references/data-validation.md) |
 | Conditional formatting | [references/conditional-formatting.md](references/conditional-formatting.md) |
@@ -141,6 +148,14 @@ When working with Excel files in JS/TS, the agent can:
 - "Write Node code using `@syncfusion/ej2-xlsx` to open a file, update `B2`, and save."
 - "How do I add data validation dropdowns and conditional formatting with ej2-xlsx?"
 
+#### Pivot tables, sparklines, encryption, CSV, properties
+
+- "Add a pivot table that sums Amount by Region and Product."
+- "Add column sparklines for each row in D2:G13 into H2:H13."
+- "Save the workbook encrypted with a password, and show how to open it again."
+- "Export the active sheet to CSV with a semicolon delimiter and offer it as a browser download."
+- "Set author, company, and a custom `ClientID` document property."
+
 #### Execution (Mode 2)
 
 - "Create output/sales-report.xlsx with a sales table and a column chart."
@@ -172,7 +187,9 @@ When working with Excel files in JS/TS, the agent can:
 | `save(path)` fails in browser | Use `await wb.save()` → `Uint8Array`; path I/O is Node-only |
 | Deprecated API | Prefer `cell` over `getCell` |
 | Chart import confusion | Use `ChartType` from `@syncfusion/ej2-xlsx`, not `internal/charts` |
-| Protect vs encryption | `protect` is OOXML protection flags — not password-to-open AES |
+| Protect vs encryption | `protect` is OOXML protection flags — not password-to-open AES; use `passwordToOpen` ([encryption.md](references/encryption.md)) |
+| `InvalidPasswordError` | Pass the password: `Workbook.open(bytes, password)` |
+| Pivot body empty in a viewer | Values are built by Excel on open (`refreshOnOpen`); the library does not compute them |
 | Mode 2 refuses to overwrite | The output exists; choose a new name, or pass `--force` only if overwriting was requested |
 | File locked / EBUSY | Ensure the `.xlsx` is not open in Excel; check path permissions |
 | More issues | See [references/security-and-troubleshooting.md](references/security-and-troubleshooting.md) |

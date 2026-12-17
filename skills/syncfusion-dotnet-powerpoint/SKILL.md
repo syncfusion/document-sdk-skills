@@ -104,7 +104,7 @@ All templates and snippets are in the `references/` folder:
 | **list.md** | Create numbered, bulleted, picture, and multi-level lists |
 | **chart.md** | Create and edit chart in presentation |
 | **animation-transition.md** | Add, modify slide transition and annimation effect in presentation |
-| **comments.md** | Add, Reply, Modify, Delete commments in presentation |
+| **comments.md** | Add, reply, read, modify, resolve, delete classic and modern comments (slide item, selected text, `ModernCommentStatus`, `Clear()`) |
 | **header-footer.md** | Add, edit, and remove headers and footers including slide numbers and dates |
 | **notes.md** | Add, edit, format, and remove speaker notes in presentations |
 | **ole-objects.md** | Insert, extract, and manage OLE objects (Excel, Word, Visio) in slides |

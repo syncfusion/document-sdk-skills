@@ -19,7 +19,7 @@ This skill supports two operational modes — generating C# code for the user's 
 - **Advanced Features:** Template markers and mail merge, data binding (DataTable, collections, objects), pivot tables, pivot charts, slicers, auto-fill, fill series, what-if analysis scenarios, custom XML, drawing objects (text boxes, checkboxes, shapes), VBA macros
 - **Data Management:** Import data (CSV, DataTable, collections, nested objects, XML, HTML tables), export data (ranges, tables, named ranges), find/replace with regex, advanced filtering (top10, custom, color, icon filters), freeze panes, show/hide rows/columns/sheets
 - **Conversion:** Excel to PDF, Excel to JSON, Excel to CSV (import/export), custom font registration for PDF and image conversion
-- **Security:** Password encryption/decryption, document protection, permission settings
+- **Security:** Password encryption/decryption, document protection, permission settings, digital signatures (sign, verify, remove)
 - **Page Setup:** Margins, headers/footers, print areas
 
 ## Prerequisites
@@ -45,7 +45,7 @@ Before choosing a mode, infer what the user wants to accomplish:
 
 Use this mode when the user wants to view, write, review, refactor, or modify C# code related to Excel processing.
  
-**Trigger keywords:** "code", "snippet", "how to write", "Program.cs", "show me", "sample", "example code", "generate code for", "NuGet", "add to project", "integrate", "implementation", "usage example", "API example", "learn", "teach", "how do I", "I want to", "I need to", "help me implement", "library", "package", "ASP.NET", "Blazor", "WPF", "WinForms", "MAUI", "console app", "sort", "sorting", "sorted", "chart to image", "export chart", "chart as image", "hyperlink", "link", "links", "find replace", "replace", "filter", "filtering", "pivot", "template", "marker", "formula", "function", "custom font", "font registration", "FontManager", "missing font".
+**Trigger keywords:** "code", "snippet", "how to write", "Program.cs", "show me", "sample", "example code", "generate code for", "NuGet", "add to project", "integrate", "implementation", "usage example", "API example", "learn", "teach", "how do I", "I want to", "I need to", "help me implement", "library", "package", "ASP.NET", "Blazor", "WPF", "WinForms", "MAUI", "console app", "sort", "sorting", "sorted", "chart to image", "export chart", "chart as image", "hyperlink", "link", "links", "find replace", "replace", "filter", "filtering", "pivot", "template", "marker", "formula", "function", "custom font", "font registration", "FontManager", "missing font", "digital signature", "sign workbook", "certificate", "pfx", "verify signature".
  
 **Workflow:**
  
@@ -141,6 +141,7 @@ All templates and snippets are in the `references/` folder:
 | **what-if-analysis.md** | Create and manage scenarios with what-if analysis for testing input values |
 | **slicer.md** | Create and manage table slicers for UI-based filtering |
 | **security.md** | Password protection, encryption, and permission settings |
+| **digital-signature.md** | Sign workbooks with a .pfx certificate, read/validate signatures, remove signatures (.xlsx only, not UWP) |
 | **drawing-objects.md** | Create and manage drawing objects including text boxes, checkboxes, shapes, and comments |
 | **macros.md** | Create, edit, and manage VBA macros in Excel workbooks |
 | **custom-xml.md** | Add and read custom XML parts to store arbitrary XML data in workbooks |
