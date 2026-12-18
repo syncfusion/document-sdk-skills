@@ -39,6 +39,9 @@ A concise overview of the primary API surface for the Smart Data Extractor.
 - **Barcode detection**: Identifies and decodes barcodes with confidence scoring.
 - **Page-level control**: Extract data from specific pages or defined page ranges.
 - **Confidence threshold**: Results are filtered based on a configurable confidence score (0.0–1.0).
+- **Office conversion**: Convert to Word, HTML, Excel and PowerPoint (`ExtractDataAsWordDocument`, `ExtractDataAsHtml`, `ExtractDataAsExcel`, `ExtractDataAsPresentation`).
+- **Key-value pairs**: `ExtractKeyValuePairs` returns key-value pairs as JSON.
+- **Document type detection**: `DetectDocumentType` classifies a document.
 
 Quick C# usage (sync):
 
@@ -73,6 +76,10 @@ Copilot can automatically:
 - "Generate a C# snippet report.pdf or image, convert the PDF to JSON, and save the result as result.json using SmartDataExtractor."
 - "Write Program.cs code using Syncfusion.SmartDataExtractor to extract the input as pdf stream."
 - "Show me code to enable the table and form option for extracting the data as Json using SmartDataExtractor."
+
+- "Show me code to convert a PDF to an Excel workbook using SmartDataExtractor."
+- "Write code to extract key-value pairs from an invoice as JSON using SmartDataExtractor."
+- "Show me how to detect the document type of a PDF using SmartDataExtractor."
 
 > **Key distinction:** Prompts with *"extract"*,*"show me"*, *"code"*, *"snippet"*, or *"how to"* → **Mode 1**.
 
