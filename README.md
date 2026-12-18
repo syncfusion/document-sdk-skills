@@ -38,7 +38,7 @@ This repository contains **AI-ready skills** that empower AI agents to efficient
 
 **Step 1: Checkout and copy the required skills**
 
-Clone or download the Document-SDK-Skills repository and copy the product skills you need from the `skills/` directory. Available skill folders include `syncfusion-dotnet-pdf`, `syncfusion-dotnet-word`, `syncfusion-dotnet-excel`, `syncfusion-dotnet-powerpoint`, `syncfusion-dotnet-pdf-to-image`, `syncfusion-dotnet-markdown`, `syncfusion-dotnet-calculate`, `syncfusion-dotnet-smart-data-extraction`, `syncfusion-dotnet-document-chunking`, `syncfusion-javascript-pdf`, `syncfusion-javascript-powerpoint`, `syncfusion-javascript-excel`, `syncfusion-javascript-docx`, `syncfusion-flutter-pdf`, `syncfusion-flutter-excel`, and `syncfusion-java-word`.
+Clone or download the Document-SDK-Skills repository and copy the product skills you need from the `skills/` directory. Available skill folders include `syncfusion-dotnet-pdf`, `syncfusion-dotnet-word`, `syncfusion-dotnet-excel`, `syncfusion-dotnet-powerpoint`, `syncfusion-dotnet-pdf-to-image`, `syncfusion-dotnet-markdown`, `syncfusion-dotnet-calculate`, `syncfusion-dotnet-smart-data-extraction`, `syncfusion-dotnet-document-chunking`, `syncfusion-javascript-pdf`, `syncfusion-javascript-powerpoint`, `syncfusion-javascript-excel`, `syncfusion-javascript-word`, `syncfusion-flutter-pdf`, `syncfusion-flutter-excel`, and `syncfusion-java-word`.
 
 **Step 2: Install the skills**
 
@@ -73,7 +73,7 @@ your-workspace/
 │   │   └── SKILL.md
 │   ├── syncfusion-javascript-excel/
 │   │   └── SKILL.md
-│   ├── syncfusion-javascript-docx/
+│   ├── syncfusion-javascript-word/
 │   │   └── SKILL.md
 │   ├── syncfusion-flutter-excel/
 │   │   └── SKILL.md
@@ -240,7 +240,7 @@ For skills that explicitly document execution mode, creates a temporary script, 
 | .NET Document Chunking | ✅ | ❌ | Code generation only |
 | Java Word | ✅ | ❌ | Code generation only |
 | JavaScript PDF | ✅ | ❌ | Code generation only |
-| JavaScript Word | ✅ | ❌ | Code generation only |
+| JavaScript Word | ✅ | ✅ | Node.js execution (`.docx`) via `scripts/template.ts` |
 | JavaScript PowerPoint | ✅ | ❌ | Code generation only |
 | JavaScript Excel | ✅ | ❌ | Code generation only |
 | Flutter PDF | ✅ | ❌ | Code generation only |

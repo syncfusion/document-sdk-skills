@@ -1,88 +1,146 @@
-# Getting Started
+# Getting started
 
-## Table of Contents
+Install, license, create, open, and save Word documents with `@syncfusion/ej2-docx`.
+
+## Table of contents
+
+- [Prerequisites](#prerequisites)
+- [Install](#install)
+- [License registration](#license-registration)
 - [Create a document](#create-a-document)
-- [Open a document](#open-a-document)
+- [Open and edit a document](#open-and-edit-a-document)
 - [Save a document](#save-a-document)
-- [Load options and limits](#load-options-and-limits)
-- [Errors](#errors)
-- [Node.js end-to-end sample](#nodejs-end-to-end-sample)
+- [CDN (global script) usage](#cdn-global-script-usage)
+- [Framework guides](#framework-guides)
 
-## Create a document
+## Prerequisites
+
+- Node.js 18 or later and npm 9 or later (or Yarn 1.22 or later).
+- A modern browser for browser hosts (latest Edge, Chrome, Firefox; Safari for the CDN guide).
+- TypeScript 4.5 or later when using TypeScript; React 18+, Angular 20+, Vue 2.7+/3.4+ for those guides.
+
+## Install
+
+```bash
+npm install @syncfusion/ej2-docx --save
+```
+
+`@syncfusion/ej2-base` is a required companion (it provides `registerLicense`). Import from the package root:
 
 ```ts
 import { WordDocument } from '@syncfusion/ej2-docx';
-const document = WordDocument.create();
-const section = document.sections[0];
-const paragraph = section.body.paragraphs[0]; // default empty paragraph
-paragraph.appendText('Hello');
 ```
 
-## Open a document
+The npm package does **not** expose a global `ej` namespace. Using `ej.docx.WordDocument` in a bundler/CRA/Vite build without an import throws `ReferenceError: ej is not defined`.
 
-| Input | Call |
-|-------|------|
-| `Uint8Array` / `ArrayBuffer` | `WordDocument.open(bytes)` / `WordDocument.openSync(bytes)` |
-| base64 string | `WordDocument.open(b64, { format: 'base64' })` (`data:...;base64,` prefix is stripped) |
-| Browser `File`/`Blob` | `await WordDocument.openAsync(file)` |
-| Promise form of bytes | `await WordDocument.openAsync(bytes)` |
+## License registration
 
-`WordDocument.load(...)` is an alias of `open`. Opening a file system path string is **not supported** – read the file yourself.
+A valid Syncfusion license is required for commercial use. If the license is not registered, generated documents include a watermark and an evaluation notice.
 
 ```ts
-// Browser file input
-const doc = await WordDocument.openAsync(inputEl.files![0]);
+import { registerLicense } from '@syncfusion/ej2-base';
+registerLicense('YOUR_LICENSE_KEY'); // read from configuration; never hard-code or log it
+```
+
+Node.js (CommonJS), before other Syncfusion imports:
+
+```js
+require('@syncfusion/ej2-base').registerLicense('YOUR_LICENSE_KEY');
+```
+
+When loading the library from the Syncfusion CDN the guide states no client-side `registerLicense` call is required; with npm packages add the call.
+
+## Create a document
+
+A new document has one section with one empty paragraph.
+
+```ts
+import { WordDocument } from '@syncfusion/ej2-docx';
+
+// Creates a Word document.
+const document = WordDocument.create();
+const section = document.sections[0];
+
+// Get the paragraph from the section body.
+const paragraph = section.body.paragraphs[0];
+
+// Add a text range and format it.
+const run = paragraph.appendTextRange();
+run.text = 'Hello World!!';
+run.characterFormat.bold = true;
+run.characterFormat.fontSize = 24;
+
+// Browser: saves and downloads the document.
+await document.save('Output.docx');
+```
+
+`paragraph.appendText('Hello World!!!')` also works and returns the created `TextRange`.
+
+Shortcuts shown in the documentation: `document.lastSection`, `document.lastParagraph`.
+
+## Open and edit a document
+
+`open` / `load` take bytes, a Base64 string, or (with `openAsync`) a browser `File`/`Blob`. They do not read a file path. Details: [browser-and-node-io.md](browser-and-node-io.md).
+
+```ts
+const document = WordDocument.open(data); // data: Uint8Array | ArrayBuffer
+const paragraph = document.sections[0].body.paragraphs[0];
+paragraph.appendText('Appended after opening the document.');
 ```
 
 ## Save a document
 
-```ts
-const bytes  = doc.saveSync();                           // Uint8Array
-const b64    = doc.saveSync({ format: 'base64' });       // string
-const bytes2 = await doc.save();                         // Promise<Uint8Array>
-const b64b   = await doc.save({ format: 'base64' });     // Promise<string>
-await doc.save('Output.docx');                           // browser download only
+| Goal | Call |
+|---|---|
+| Bytes in memory (sync) | `document.saveSync()` → `Uint8Array` |
+| Bytes in memory (async) | `await document.save()` → `Uint8Array` |
+| Base64 string | `document.saveSync({ format: 'base64' })` / `await document.save({ format: 'base64' })` |
+| Browser download | `await document.save('Output.docx')` |
+
+In Node.js, write the returned bytes with the host file API; passing a name to `save` does not write to a Node.js filesystem path.
+
+## CDN (global script) usage
+
+The all-in-one `ej2.min.js` bundle exposes the `ej.docx` namespace:
+
+```html
+<script src="https://cdn.syncfusion.com/ej2/{Version}/dist/ej2.min.js"></script>
+<script>
+  document.getElementById('normalButton').onclick = function () {
+    var wordDocument = ej.docx.WordDocument.create();
+    var paragraph = wordDocument.sections[0].body.paragraphs[0];
+    paragraph.appendText('Hello World!!!');
+    wordDocument.save('Output.docx');
+  };
+</script>
 ```
 
-- Directory segments in the download name are stripped.
-- In Node.js use `saveSync()`/`save()` and write bytes with `fs`.
+- Serve the page over `http://`/`https://` (not `file://`).
+- Replace `{Version}` with the latest available version; keep it in sync with other Syncfusion packages you load.
+- Name the Word instance something other than `document` if the handler still needs the browser `document` object.
+- Global-namespace form of every snippet in these references: replace named imports with `ej.docx.<Name>` (for example `ej.docx.WordDocument`, `ej.docx.BreakType.PageBreak`).
 
-## Load options and limits
+## Framework guides
 
-`open(data, { limits })` accepts `LoadOptions.limits` (resource limit overrides) to cap decompressed size, part count, etc. Exceeding a limit throws `SecurityError`. Keep defaults for untrusted input; raise only for trusted large files.
+The documentation has the same create-and-download sample for TypeScript (Vite), React (Vite), Angular, Vue, and Node.js (Express). All use `import { WordDocument } from '@syncfusion/ej2-docx'` (Node.js: `require('@syncfusion/ej2-docx')`) and `registerLicense` from `@syncfusion/ej2-base` for npm builds. The TypeScript, React, Angular and Vue samples are browser-only (they call `document.save('Output.docx')` to download).
 
-## Errors
+Node.js server sample (Express) — `save()` returns bytes; send them yourself:
 
-| Error | When |
-|-------|------|
-| `PackageError` | invalid ZIP / OPC package |
-| `SecurityError` | a resource limit exceeded (zip bomb protection) |
-| `XmlError` | malformed main document XML |
-| `InvalidArgumentError` | bad arguments, e.g. invalid base64, empty download name |
-| `DetachedObjectError` | mutating an object no longer attached to a document |
-| `IoError` | no browser `document` available for download |
+```js
+require('@syncfusion/ej2-base').registerLicense('YOUR_LICENSE_KEY');
+const express = require('express');
+const { WordDocument } = require('@syncfusion/ej2-docx');
 
-```ts
-try {
-  const doc = WordDocument.open(bytes);
-} catch (e) {
-  // handle PackageError / SecurityError / XmlError
-}
+const app = express();
+app.get('/generate-word', async (req, res) => {
+  const document = WordDocument.create();
+  document.sections[0].body.paragraphs[0].appendText('Hello World!!!');
+  const docxBytes = await document.save(); // Uint8Array
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  res.setHeader('Content-Disposition', 'attachment; filename=Output.docx');
+  res.send(Buffer.from(docxBytes));
+});
+app.listen(3000);
 ```
 
-## Node.js end-to-end sample
-
-```ts
-import { readFileSync, writeFileSync } from 'node:fs';
-import { WordDocument } from '@syncfusion/ej2-docx';
-
-const document = WordDocument.create();
-const section = document.sections[0];
-section.body.appendParagraph({ text: 'Generated with ej2-docx' });
-writeFileSync('demo.docx', document.saveSync());
-
-const reopened = WordDocument.open(new Uint8Array(readFileSync('demo.docx')));
-console.log(reopened.sections[0].body.paragraphs[0]?.text);
-```
-section.body.appendParagraph({ style?, text? })` creates a paragraph (optionally styled, e.g. `style: 'Heading1'`) and returns it. Do not call `appendParagraph` / `appendTable` on `WordDocument`
-`doc.appendParagraph({ style?, text? })` creates a paragraph (optionally styled, e.g. `style: 'Heading1'`) and returns it.
+For ESM Node projects the documentation uses `import docx from '@syncfusion/ej2-docx'; const { WordDocument } = docx;` (or `createRequire`, see [browser-and-node-io.md](browser-and-node-io.md)).
