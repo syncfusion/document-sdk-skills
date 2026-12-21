@@ -3,7 +3,7 @@ name: syncfusion-javascript-pdf
 description: Create, manipulate, and process PDF documents programmatically with Syncfusion `@syncfusion/ej2-pdf` in JavaScript and TypeScript, for Node.js and browser hosts. Supports two modes — generate TypeScript/JavaScript code for the user's project (default), or execute a temporary Node.js script that produces a PDF file. Use for PDF creation, text/image extraction, redaction, digital signatures, encryption, form fields, tables, annotations, watermarks, merge/split, and document protection. Not for the EJ2 Spreadsheet, Grid, or PDF Viewer UI components.
 metadata:
   author: Syncfusion Inc
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Processing PDF Documents

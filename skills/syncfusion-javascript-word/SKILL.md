@@ -3,7 +3,7 @@ name: syncfusion-javascript-word
 description: Create, open, edit, and save Word (.docx) documents programmatically with the Syncfusion JavaScript Word Library `@syncfusion/ej2-docx` in JavaScript and TypeScript, for Node.js and browser hosts. Supports two modes — generate TypeScript/JavaScript code for the user's project (default), or execute a temporary Node.js script that produces a .docx file. Use for Word/docx file processing — paragraphs, text and paragraph formatting, styles, lists, tables, images, shapes, text boxes, charts, hyperlinks, fields, bookmarks, comments, footnotes and endnotes, content controls, form fields, headers/footers and page setup, watermarks, OLE objects, math equations (Math DOM and LaTeX), mail merge, track changes, encryption and document protection, merge/split, document properties, HTML import, and Word-to-PDF (browser). Not for the EJ2 Document Editor UI component.
 metadata:
   author: Syncfusion Inc
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion JavaScript Word (`@syncfusion/ej2-docx`)

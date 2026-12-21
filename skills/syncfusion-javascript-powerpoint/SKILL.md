@@ -3,7 +3,7 @@ name: syncfusion-javascript-powerpoint
 description: "Provides comprehensive guidance for implementing the Syncfusion JavaScript PowerPoint library (@syncfusion/ej2-pptx) to create, open, modify, and save PowerPoint presentations programmatically across TypeScript, JavaScript, Angular, React, Vue, and Node.js platforms. Use this when working with PowerPoint creation, loading and saving, document properties, slides, master and layout slides, paragraphs, shapes, images, tables, charts, and speaker notes."
 metadata:
   author: "Syncfusion Inc"
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Processing PowerPoint Presentations

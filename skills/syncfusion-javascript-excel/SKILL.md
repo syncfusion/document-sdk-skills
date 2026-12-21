@@ -3,7 +3,7 @@ name: syncfusion-javascript-excel
 description: Create, open, edit, and save Excel (.xlsx) workbooks programmatically with Syncfusion `@syncfusion/ej2-xlsx` in JavaScript and TypeScript, for Node.js and browser hosts. Supports two modes — generate TypeScript/JavaScript code for the user's project (default), or execute a temporary Node.js script that produces a workbook file. Use for Excel/xlsx/workbook file processing, cells, formulas, styles, tables, charts, pivot tables, sparklines, images, validation, conditional formatting, protection, password-to-open encryption, CSV export, document properties, and page setup. Not for the EJ2 Spreadsheet or Grid UI components.
 metadata:
   author: Syncfusion Inc
-  version: "34.1.29"
+  version: "36.1.28"
 ---
 
 # Syncfusion JavaScript Excel (`@syncfusion/ej2-xlsx`)
